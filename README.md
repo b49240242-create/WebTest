@@ -16,7 +16,7 @@
 ## 当前进度
 
 - [x] TASK-001 Monorepo 骨架、`.gitignore` 与 Docker Compose
-- [ ] TASK-002 后端 FastAPI 基础框架、配置与健康检查
+- [x] TASK-002 后端 FastAPI 基础框架、配置与健康检查
 - [ ] TASK-003 前端 Vite + React + TS + OpenAPI 类型链路
 - 其余任务见 `tasks/STATUS.md`
 
