@@ -9,8 +9,8 @@
 | --- | --- | --- | --- | --- | --- |
 | TASK-001 | Monorepo 骨架、`.gitignore` 与 Docker Compose | - | `feat/task-001-skeleton` | Done | PR #1，merge `996c7bb` |
 | TASK-002 | 后端 FastAPI 基础框架、配置与健康检查 | TASK-001 | `feat/task-002-fastapi` | Done | PR #2，squash 合并 main `739dea7` |
-| TASK-003 | 前端 Vite + React + TS + OpenAPI 类型链路 | TASK-001, 002 | `feat/task-003-web` | Review | PR #3，base 已切到 `main`（head `1b4263e`，独立 26 文件 diff）；复审意见已处理，待合并 |
-| TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | `feat/task-004-schema` | In Progress | |
+| TASK-003 | 前端 Vite + React + TS + OpenAPI 类型链路 | TASK-001, 002 | `feat/task-003-web` | Done | PR #3，squash 合并 main `f841490` |
+| TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | `feat/task-004-schema` | Review | 21 张表 + 初始迁移 `0001_initial_schema`；pytest 9 passed；待审查 |
 | TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | - | Todo | |
 | TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | - | Todo | |
 | TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | - | Todo | |
@@ -113,4 +113,35 @@ python -m venv .venv
 cd apps/api && .venv/Scripts/python -m uvicorn app.main:app --port 8000   # 先起后端
 cd apps/web && npm ci && npm run gen:api && npm run build                # 零 TS 错误
 npm run preview    # http://localhost:4173 → 服务正常 / sqlite / 0.1.0
+```
+
+### TASK-004 → Review
+
+**完成了什么**
+
+- ORM 模型（`apps/api/app/models/`，SQLAlchemy 2.0 声明式）：`base.py`（命名约定、`Uuid` 主键、`JSONType`=PostgreSQL JSONB / SQLite JSON、时间戳 Mixin）、`enums.py`（全部枚举用 `native_enum=False` 的 VARCHAR + CHECK，避免原生 ENUM）、`meta.py`、`instance.py`、`governance.py`、`auth.py`，统一由 `__init__.py` 导出 `Base`。
+- 共 21 张表：`workspaces`；`meta_obj_types`、`meta_item_types`、`meta_part_types`、`meta_attribute_types`、`meta_type_attributes`、`role_mappings`；`libraries`、`items`、`parts`；`issues`、`issue_refs`、`view_configs`、`consistency_runs`、`consistency_findings`、`audit_logs`、`import_jobs`；`users`、`groups`、`group_members`、`library_acls`（表先建好，TASK-018 启用认证与 ACL）。
+- 关键约束与索引：
+  - `items`：`lineage_id`、`version_num`、`status`、`is_frozen`、`desc_format`、`desc_plain` 等全部就位；`UNIQUE(workspace_id, external_xid)`、`UNIQUE(lineage_id, version_num)`、同一 lineage 仅允许一个 `is_latest` 的部分唯一索引 `uq_items_lineage_latest`（SQLite `WHERE is_latest = 1` / PostgreSQL `WHERE is_latest`）；复合索引 `(workspace_id, item_type_sid)`、`(workspace_id, lineage_id)`、`(workspace_id, name)`、`(workspace_id, is_latest)`；PostgreSQL 另有 `attributes` 的 `GIN(jsonb_path_ops)` 索引（模型侧 `ddl_if(dialect="postgresql")`，迁移里按方言守卫）。
+  - `parts`：`(workspace_id, owner_item_id, part_type_sid)` 下行展开、`(workspace_id, def_item_id, part_type_sid)` 上行反查、`(workspace_id, part_type_sid)` 及 PostgreSQL `attributes` GIN；`UNIQUE(workspace_id, external_xid)`（可空）。
+  - 元模型按 `(workspace_id, sid)` 唯一；`items.item_type_sid`、`parts.part_type_sid`、`meta_part_types.*`、`meta_type_attributes.attribute_type_sid` 均为同 workspace 的复合外键，杜绝跨 workspace 串引用。
+- Alembic：`apps/api/alembic.ini` + `app/migrations/{env.py,script.py.mako,versions/0001_initial_schema.py}`；URL 由 `Settings.sync_database_url` 解析（`DATABASE_URL` 可覆盖），`render_as_batch` 支持 SQLite 后续变更；`pyproject.toml` 新增 `alembic>=1.13`。
+- 测试 `tests/test_migrations.py`（5 例）：空 SQLite `upgrade head` / `downgrade base` 往返；迁移结果与 ORM metadata 表/列逐一比对；核心复合索引存在性；`is_latest` 部分唯一索引拒绝同 lineage 双 latest；离线 PostgreSQL DDL 编译（JSONB / `DEFAULT true|false` / GIN / 部分索引 / 复合外键 / 降级 DROP）。
+
+**未覆盖 / 边界**
+
+- 本机无 Docker / PostgreSQL：**未在真实 PostgreSQL 上执行 upgrade/downgrade**，仅用 `alembic ... --sql` 离线编译校验 DDL 合法；需在有 PG 的环境补跑 `alembic upgrade head && alembic downgrade base`。
+- `parts.def_item_id` 设计为可空 + `ON DELETE SET NULL`：导入快照里目标缺失的悬空边保留为 NULL，交由一致性检查引擎（TASK-011）报告，不用数据库外键直接拒收。
+- `meta_item_types.default_view_id` 仅存 UUID 不加 DB 外键，避免与 `view_configs` 形成循环依赖；`consistency_findings` / `audit_logs` / `library_acls` 的多态目标列（`target_id`、`principal_id`）同样不设外键。
+- 名称模糊检索的 PostgreSQL `pg_trgm` 扩展与 GIN 文本索引未纳入本任务（可用 `CREATE EXTENSION` 受权限限制），当前为 `(workspace_id, name)` B-Tree；模糊匹配留待查询任务决定。
+- `users` / `groups` / `library_acls` 只建表与约束，登录、JWT、ACL 判定在 TASK-018。
+
+**如何验证**
+
+```bash
+cd apps/api
+alembic upgrade head          # 空库建 21 张表，alembic_version = 0001_initial_schema
+alembic downgrade base        # 回到空库
+alembic upgrade head --sql > /tmp/pg.sql   # 配 DATABASE_URL=postgresql... 可离线检查 PG DDL
+.venv/Scripts/python -m pytest            # 9 passed（4 health + 5 migrations）
 ```
