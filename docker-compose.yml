@@ -1,13 +1,13 @@
-name: web-swr
+name: webtest
 
 services:
   db:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-webswr}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-webswr}
-      POSTGRES_DB: ${POSTGRES_DB:-webswr}
+      POSTGRES_USER: ${POSTGRES_USER:-webtest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-webtest}
+      POSTGRES_DB: ${POSTGRES_DB:-webtest}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -23,7 +23,7 @@ services:
       context: ./apps/api
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://webswr:webswr@db:5432/webswr}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://webtest:webtest@db:5432/webtest}
       DATA_DIR: /data
     ports:
       - "${API_PORT:-8000}:8000"

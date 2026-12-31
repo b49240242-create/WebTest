@@ -1,6 +1,6 @@
-# Web-SWR
+# WebTest
 
-> 面向汽车电子与功能安全 / AUTOSAR 工程场景的网页版 SystemWeaver（SWR）协同建模与分析平台。
+> 面向汽车电子与功能安全 / AUTOSAR 工程场景的网页版协同建模与分析平台（元模型驱动：Item / Part / Attribute / 追溯链路）。
 > 设计文档：`docs/architecture.md`；协作规范：`docs/conventions.md`；任务清单：`tasks/tasks.md`。
 
 ## 仓库定位
@@ -28,10 +28,10 @@ docker compose config        # 校验编排文件
 docker compose up -d         # 启动 PostgreSQL 16 + api + web
 ```
 
-- 数据库：`localhost:5432`（默认 `webswr / webswr`，见 `.env.example`）
+- 数据库：`localhost:5432`（默认 `webtest / webtest`，见 `.env.example`）
 - 后端 API：`http://localhost:8000`（TASK-002 完成后提供 `/api/v1/health`）
 - 前端：`http://localhost:5173`（TASK-003 完成后提供页面）
 
 ## 安全红线
 
-本仓库为 **Private**，但仍只允许存放源码、脱敏测试夹具与文档。严禁提交真实业务 `.sqlite` 快照、`swHelp*.xml` 导出包、`.env`、任何凭据或未脱敏的客户数据（详见 `docs/conventions.md` §4）。
+本仓库为 **Public（公开）** 仓库，只允许存放源码、脱敏测试夹具与文档。严禁提交真实业务 `.sqlite` 快照、`model-export*.xml` 导出包、`.env`、任何凭据或未脱敏的客户数据（详见 `docs/conventions.md` §4）。

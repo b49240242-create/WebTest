@@ -7,13 +7,13 @@
 
 | 编号 | 任务 | 依赖 | 分支 | 状态 | 备注 |
 | --- | --- | --- | --- | --- | --- |
-| TASK-001 | Monorepo 骨架、`.gitignore` 与 Docker Compose | - | `feat/task-001-skeleton` | Review | 待架构端审查；提交 `feat(skeleton)` |
+| TASK-001 | Monorepo 骨架、`.gitignore` 与 Docker Compose | - | `feat/task-001-skeleton` | Review | 已按复审意见完成命名清理，待复审 |
 | TASK-002 | 后端 FastAPI 基础框架、配置与健康检查 | TASK-001 | - | Todo | |
 | TASK-003 | 前端 Vite + React + TS + OpenAPI 类型链路 | TASK-001, 002 | - | Todo | |
 | TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | - | Todo | |
 | TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | - | Todo | |
 | TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | - | Todo | |
-| TASK-007 | SWR XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | - | Todo | |
+| TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | - | Todo | |
 | TASK-008 | Workspace / 元模型 / 角色映射 API | TASK-004 | - | Todo | |
 | TASK-009 | Item / 树懒加载 / 反向引用 / 模糊搜索 API | TASK-004, 008 | - | Todo | |
 | TASK-010 | 多跳追溯与路径查询引擎（递归 CTE + 防环） | TASK-009 | - | Todo | |
@@ -33,12 +33,13 @@
 **完成了什么**
 
 - 建立 Monorepo 目录骨架：`apps/api/app/{core,models,schemas,api/v1,services/{importer,query,checker,export},migrations}`、`apps/api/tests`、`apps/web/src/{api,components,pages,stores}`、`apps/web/tests`、`fixtures/synthetic_demo`，均以 `.gitkeep` 占位。
-- 新增 `.gitignore`（覆盖 `*.sqlite`、`*.db`、`swHelp*.xml`、`data/`、`.env`、`node_modules/`、`dist/`、`.venv/`、`__pycache__/` 等）。
+- 新增 `.gitignore`（覆盖 `*.sqlite`、`*.db`、`model-export*.xml`、`*.gridview.xml`、`*.graphview.xml`、`data/`、`.env`、`node_modules/`、`dist/`、`.venv/`、`__pycache__/` 等）。
 - 新增 `.gitattributes`（统一 LF，避免 Windows 换行噪音）。
 - 新增 `.env.example`（Postgres / API / 前端 / 认证占位变量，无真实密钥）。
-- 新增 `docker-compose.yml`：`postgres:16` + `api` + `web`，含健康检查、依赖顺序与两个命名卷。
+- 新增 `docker-compose.yml`：项目名 `webtest`，`postgres:16` + `api` + `web`，含健康检查、依赖顺序与两个命名卷 `pgdata`、`uploads`。
 - 新增 `apps/api/Dockerfile`、`apps/web/Dockerfile` 占位文件（TASK-002 / TASK-003 替换）。
 - 更新 `README.md`；新增本 `tasks/STATUS.md`。
+- 复审整改：同步 main 的中性化文档（`docs/architecture.md`、`docs/conventions.md`、`tasks/tasks.md`）；清理本分支文件中的旧产品命名，统一中性名 `webtest`；README 仓库可见性标注改为 **Public**；`.env.example` 与 `docker-compose.yml` 的默认 `POSTGRES_PASSWORD` 统一为 `webtest`。
 
 **未覆盖 / 边界**
 
@@ -49,8 +50,8 @@
 **如何验证**
 
 ```bash
-cd G:/Workspace/Web-SWR
-git check-ignore -v --no-index data/x.sqlite a.db swHelp.xml .env node_modules/x dist/x .venv/x __pycache__/x.pyc
+cd WebTest
+git check-ignore -v --no-index data/x.sqlite a.db model-export.xml model-export-2026.xml .env node_modules/x dist/x .venv/x __pycache__/x.pyc
 python -c "import yaml,sys; yaml.safe_load(open('docker-compose.yml',encoding='utf-8')); print('yaml ok')"
 docker compose config    # 需在有 Docker 的环境执行
 ```
