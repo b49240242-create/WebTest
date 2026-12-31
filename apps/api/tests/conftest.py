@@ -44,3 +44,28 @@ def synthetic_demo_dir(tmp_path_factory) -> Path:
     )
     assert result.returncode == 0, f"synthetic demo generator failed: {result.stdout}\n{result.stderr}"
     return out_dir
+
+@pytest.fixture()
+def migrated_client(tmp_path, monkeypatch):
+    """已执行 Alembic 迁移的测试客户端，返回 (TestClient, 目标 SQLite 路径)。"""
+    from alembic import command
+    from alembic.config import Config
+
+    db_file = (tmp_path / "migrated_target.db").as_posix()
+    cfg = Config()
+    cfg.set_main_option("script_location", str(Path(__file__).resolve().parents[1] / "app" / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_file}")
+    command.upgrade(cfg, "head")
+
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{db_file}")
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
+
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
+    from app.main import create_app
+
+    app = create_app()
+    with TestClient(app) as test_client:
+        yield test_client, Path(db_file)
+    get_settings.cache_clear()

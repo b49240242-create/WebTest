@@ -11,8 +11,8 @@
 | TASK-002 | 后端 FastAPI 基础框架、配置与健康检查 | TASK-001 | `feat/task-002-fastapi` | Done | PR #2，squash 合并 main `739dea7` |
 | TASK-003 | 前端 Vite + React + TS + OpenAPI 类型链路 | TASK-001, 002 | `feat/task-003-web` | Done | PR #3，squash 合并 main `f841490` |
 | TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | `feat/task-004-schema` | Done | PR #4，squash 合并 main `f0a4079`（含 `sort_order` 默认值修复） |
-| TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | `feat/task-005-synthetic-fixtures` | Review | 48 Item / 49 Part；2 条 `<Binary>`-only RVF；pytest 14 passed |
-| TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | - | Todo | |
+| TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | `feat/task-005-synthetic-fixtures` | Done | PR #5，squash 合并 main `ab617be` |
+| TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | `feat/task-006-sqlite-importer` | Review | 只读 mode=ro、Schema 探测、可配置 Adapter、chunk=1000 分批 + import_jobs 进度、幂等提示；pytest 27 passed |
 | TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | - | Todo | |
 | TASK-008 | Workspace / 元模型 / 角色映射 API | TASK-004 | - | Todo | |
 | TASK-009 | Item / 树懒加载 / 反向引用 / 模糊搜索 API | TASK-004, 008 | - | Todo | |
@@ -151,7 +151,7 @@ alembic upgrade head --sql > /tmp/pg.sql   # 配 DATABASE_URL=postgresql... 可�
 - 复审必改项已修复（`ad4d858`）：`MetaTypeAttribute.sort_order` 的 `server_default` 由 `false()` 改为 `text("0")`，与 `0001_initial_schema.py` 对齐；新增 `test_model_integer_defaults_compile_for_postgresql` 回归用例；`pytest` 10 passed。
 - PR #4 已 Squash and merge 至 `main`（`f0a4079`），分支已删除。
 
-### TASK-005 → Review
+### TASK-005 → Done
 
 **完成了什么**
 
@@ -178,4 +178,47 @@ python fixtures/synthetic_demo/generate_synthetic_demo.py   # 生成 xml / roles
 cd apps/api
 .venv/Scripts/python -m pytest tests/test_synthetic_fixtures.py -q   # 4 passed
 .venv/Scripts/python -m pytest -q                                    # 14 passed（4 health + 6 migrations + 4 fixtures）
+```
+
+**合并记录**
+
+- PR #5 已 Squash and merge 至 `main`（`ab617be`），分支已删除。
+
+### TASK-006 → Review
+
+**完成了什么**
+
+- `apps/api/app/services/importer/sqlite_importer.py`：
+  - 只读打开：`file://...?mode=ro` URI + `PRAGMA query_only=ON`，写入只读连接直接报错；校验 `.sqlite/.sqlite3/.db` 扩展名与 SQLite 文件头。
+  - `probe_sqlite_snapshot()` 自动探测：表清单、列顺序、行数、外键（`PRAGMA foreign_key_list`）、文件大小/页结构、SHA-256（流式读取）与总行数。
+  - `SnapshotAdapter` 可配置映射：默认同名表/列，支持 JSON 覆盖 `tables`（逻辑表→源表）与 `columns`（逻辑表→{逻辑列→源列}），带配置校验与指纹（SHA-256）。
+  - 导入：`workspaces/meta_*/role_mappings/libraries/items/parts` 按外键拓扑顺序写入；批量 `chunk_size=1000`（可传参）；每批提交并更新 `import_jobs.progress`（上限 99，完成置 100）与 `stats_json`。
+  - 主键重映射：所有目标主键用 `uuid5(workspace_id, 逻辑表:源键)` 重新生成（与源库 ID 隔离，多 workspace 不冲突）；现有 `external_xid`、`lineage_id` 分组、属性 JSON 均保留；`meta_item_types.parent_sid` 与 `libraries.parent_id` 自引用外键先插入后统一回填（支持父子乱序）。
+  - 悬空边：`parts.owner_item_id` 缺失 → 跳过并计数；`def_item_id` 为空/缺失 → 保留边但置 NULL；摘要返回 `dangling_edge_count` 与最多 20 条样例（含 reason）。
+  - RVF 保护：`desc_format='rvf_binary'` 且 `desc_plain` 为空/空白时归一为 `NULL` 并计入告警，不会出现空字符串冒充已解析。
+  - 幂等：源文件 SHA-256 + Adapter 指纹相同 → 不重复写入，复用已有 workspace，记录一条 succeeded 的 import job，并返回 `idempotent=true` 与 `idempotent_hint`。
+  - 失败清理：导入中途异常会回滚并删除已创建 workspace（级联清理子表），再单独记录一条 `failed` 的 import job（`workspace_id=NULL`、`error_message`、已处理进度），错误 details 带 `job_id`。
+- 路由 `POST /api/v1/workspaces/import/sqlite`（`app/api/v1/workspaces.py`）：multipart `file` + 可选 `adapter`（JSON 字符串）+ 可选 `workspace_name`；流式落盘到 `DATA_DIR/uploads/` 并限制 `MAX_UPLOAD_MB`（超限 413），非法扩展名 400、空文件 400、损坏文件 400、Adapter 配置错误 400、缺失表/列 400；新导入返回 201、幂等命中返回 200。校验失败的临时文件会删除，成功后保留在 uploads。
+- 响应模型 `app/schemas/imports.py`：`ImportSummary`（`job_id`、`workspace_id`、`sha256`、`idempotent`/`idempotent_hint`、`table_counts`、`unmapped_columns`、`unmapped_tables`、`dangling_edge_count`、`dangling_edge_samples`、`warnings`、`duration_ms`、`probe` 全量 Schema 探测）。
+- 依赖：`pyproject.toml` 新增 `python-multipart>=0.0.9`（FastAPI 表单上传必需）；新增 `services/__init__.py`、`services/importer/__init__.py`。
+- 测试 `tests/test_sqlite_importer.py`（13 例）：Schema 探测（表/列/行数/外键/哈希）；只读连接拒绝写入；合成夹具端到端导入（48 items / 49 parts / RVF 2 条 desc_plain NULL / 外键检查 / HARA→ECU 四跳可达 / import_jobs succeeded 100）；重复导入 200+幂等提示且不重复写入；非法扩展名/空文件/损坏文件拦截；缺表拦截；自定义 Adapter + 未映射列/未映射表 + 两类悬空边 + 父子类型乱序；非法 Adapter JSON；chunk=5 多批进度回调单调递增与 job 最终 100；库父子外键重映射；`MAX_UPLOAD_MB` 超限 413。`conftest.py` 新增 `migrated_client`（先 Alembic upgrade 再起 TestClient）。
+
+**未覆盖 / 边界**
+
+- 仅支持单 workspace 快照：源 `workspaces` 多于 1 行或各表 `workspace_id` 去重后多于 1 个时返回 `multiple_workspaces_unsupported`。
+- 快照中的 `users/groups/audit_logs/issues/view_configs/consistency_*` 不在导入范围；`items.owner_user_id/created_by` 置 NULL。
+- 未在真实 PostgreSQL 上跑导入（本机无 PG），目标库写入全部经 SQLAlchemy Core，理论兼容 PG；时间戳用 DB 默认值。
+- 悬空边样例最多保留 20 条，全量计数保留在 `dangling_edge_count`；告警字符串仅英文。
+- 大文件内存：源表按 chunk 流式读取，但 `items` 源 ID 集合与 `item_ext_by_source_id` 映射常驻内存（用于 parts 校验），百万级 item 的内存占用未压测。
+- 未新增前端类型/页面（OpenAPI 已包含新端点，`apps/web` 的 `schema.d.ts` 待 TASK-013 联调时重新生成）。
+
+**如何验证**
+
+```bash
+cd apps/api
+.venv/Scripts/python -m pytest tests/test_sqlite_importer.py -q   # 13 passed
+.venv/Scripts/python -m pytest -q                                 # 27 passed
+# 手工验证（先启动后端并确保已 alembic upgrade head）：
+# curl -F "file=@../../fixtures/synthetic_demo/synthetic_demo.sqlite" \
+#      http://127.0.0.1:8000/api/v1/workspaces/import/sqlite
 ```
