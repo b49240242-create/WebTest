@@ -25,7 +25,7 @@
 ## 4. 公开仓库安全红线（严禁提交）
 由于 `WebTest` 为 **Public（公开）** 仓库，以下文件**绝对禁止**提交：
 - 真实业务或客户项目的 `.sqlite` / `.db` 数据库快照
-- 导出的 `swHelp.xml` 或任何专有 SystemWeaver XML 导出包
+- 导出的 `model-export*.xml` 或任何专有工具 XML 导出包
 - `.env`、API Token、SSH 私钥、数据库密码
 - 真实公司名称、真实员工邮箱/ID、未脱敏的汽车项目需求与架构图
 
@@ -57,9 +57,9 @@ uploads/
 *.db
 *.db-wal
 *.db-shm
-swHelp*.xml
-*.XGRD.xml
-*.XGRP.xml
+model-export*.xml
+*.gridview.xml
+*.graphview.xml
 
 # IDE / OS
 .vscode/
