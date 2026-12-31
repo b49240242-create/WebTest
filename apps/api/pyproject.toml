@@ -15,6 +15,7 @@ dependencies = [
     "aiosqlite>=0.20",
     "psycopg[binary]>=3.2",
     "alembic>=1.13",
+    "python-multipart>=0.0.9",
 ]
 
 [project.optional-dependencies]
