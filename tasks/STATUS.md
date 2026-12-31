@@ -12,8 +12,8 @@
 | TASK-003 | 前端 Vite + React + TS + OpenAPI 类型链路 | TASK-001, 002 | `feat/task-003-web` | Done | PR #3，squash 合并 main `f841490` |
 | TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | `feat/task-004-schema` | Done | PR #4，squash 合并 main `f0a4079`（含 `sort_order` 默认值修复） |
 | TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | `feat/task-005-synthetic-fixtures` | Done | PR #5，squash 合并 main `ab617be` |
-| TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | `feat/task-006-sqlite-importer` | Review | 只读 mode=ro、Schema 探测、可配置 Adapter、chunk=1000 分批 + import_jobs 进度、幂等提示；pytest 27 passed |
-| TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | - | Todo | |
+| TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | `feat/task-006-sqlite-importer` | Done | PR #6，squash 合并 main `af45058` |
+| TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | `feat/task-007-xml-importer` | Review | lxml iterparse 流式解析；48 Item/49 Part、2 条 RVF 精确告警；分块进度、前向引用回填、失败清理；pytest 36 passed |
 | TASK-008 | Workspace / 元模型 / 角色映射 API | TASK-004 | - | Todo | |
 | TASK-009 | Item / 树懒加载 / 反向引用 / 模糊搜索 API | TASK-004, 008 | - | Todo | |
 | TASK-010 | 多跳追溯与路径查询引擎（递归 CTE + 防环） | TASK-009 | - | Todo | |
@@ -184,7 +184,7 @@ cd apps/api
 
 - PR #5 已 Squash and merge 至 `main`（`ab617be`），分支已删除。
 
-### TASK-006 → Review
+### TASK-006 → Done
 
 **完成了什么**
 
@@ -221,4 +221,58 @@ cd apps/api
 # 手工验证（先启动后端并确保已 alembic upgrade head）：
 # curl -F "file=@../../fixtures/synthetic_demo/synthetic_demo.sqlite" \
 #      http://127.0.0.1:8000/api/v1/workspaces/import/sqlite
+```
+
+**合并记录**
+
+- PR #6 已 Squash and merge 至 `main`（`af45058`），分支已删除。
+
+### TASK-007 → Review
+
+**完成了什么**
+
+- `apps/api/app/services/importer/sw_xml_importer.py`（文件名按 `tasks/tasks.md` 规格）：
+  - 使用 `lxml.etree.iterparse`（`start`/`end` 事件 + `huge_tree=True`）流式解析 `<ModelExchange>`；每个 `<Item>` 及元模型子元素处理完即 `clear()` 并删除前驱兄弟，避免整树驻留内存；禁用实体解析 / 外部 DTD / 网络访问（防 XXE）。
+  - 解析 `<Info>`（`Name`、`ExportDate`、`ExportConfig` 及 `ExportedItem` 等任意子元素原样保留）、`<Meta>`（`ObjTypes`/`ItemTypes`/`PartTypes`/`AttributeTypes`，以及可选的 `TypeAttributes`、`Libraries` 与命名空间前缀）、`<Items>`（`Description`/`Attributes`/`Parts`）。
+  - 原始元数据写入 `workspaces.metadata_json.modelExchange`：`version`/`generator`/`rootAttributes`/`info`（含 ExportConfig 原样键值）/`exportConfig`/`exportDate`/`exportedItem`。
+  - **RVF 严格区分**：`<Description>` 有非空 `<Plain>` → `desc_format='plain'`；仅 `<Binary>`（或无可用 `<Plain>` 的空白 `<Plain>` + `<Binary>`）→ `desc_format='rvf_binary'`、`desc_plain=NULL`（绝无空字符串冒充），原始 base64 负载落盘到 `DATA_DIR/rvf/<workspace_id>/<xid>.rvf.b64` 并写 `desc_raw_ref='rvf/<workspace_id>/<xid>.rvf.b64'`；同时含 Plain 与 Binary → 以 Plain 为准并保留二进制引用（`mixed_description_count`）；`<Plain>` 为空且无 Binary → `desc_format='none'` 并告警。
+  - RVF 告警：聚合告警明确给出数量与 `external_xid` 清单（如合成夹具 2 条：`xid-sg-005, xid-ep-004`），并写入 `import_jobs.warnings_json`；非法 base64 另计告警且不阻断导入（`base64_valid=false` 留在明细中）。
+  - 元模型校验：重复 `ObjType/ItemType/PartType/AttributeType` sid → 400 `duplicate_meta_sid`；`PartType` 引用未知 `ownerTypeSid`/`defObjTypeSid` → 400 `unknown_part_type_reference`；`ItemType.parentSid` 未知 → 置 NULL + 告警；未知 `dataType` → 回退 `string` + 告警。
+  - 属性解析：按 `AttributeTypes` 的 `dataType` 转换（`int`/`float`/`bool`/`string`/...），`enum_values` 收集 `<EnumValues>/<EnumValue>`，`defaultValue` 按声明类型转换；多值属性支持 JSON 数组或重复 `<Attribute>` 合并；未知属性 sid / 转换失败保留原值并计告警。
+  - 实例写入：`chunk_size=1000` 分批，每批提交并更新 `import_jobs.progress`（按读取字节估算、单调递增，上限 99，完成置 100）与 `stats_json`；`libraries` 若无显式定义则按 Item 的 `library` key 自动创建占位库（计入 `libraries_auto_created`），显式 `<Library>` 支持父级关系回填。
+  - 关系边：稳定 UUID（`uuid5(workspace_id, kind:key)`）；`defXid` 前向引用先插 NULL、目标出现后在刷新时批量回填（自引用/后向引用直接解析）；缺目标（永不出现）或缺失 `defXid` 记为悬空边，`def_item_id` 保持 NULL 并给出最多 20 条样例；`PartType.ownerTypeSid` 与所属 Item 类型不一致计告警。
+  - 幂等：XML 文件 SHA-256 相同 → 不重复写入，复用已有 workspace 并返回 `idempotent=true` 与 `idempotent_hint`（新建一条 succeeded 的 import job）。
+  - 失败清理：解析/校验/写入失败 → 回滚并级联删除已创建 workspace、清理该 workspace 的 RVF 落盘目录，另记一条 `failed` import job（`workspace_id=NULL`、`error_message`、已处理进度/计数），错误 details 带 `job_id`。
+- 路由 `POST /api/v1/workspaces/import/xml`（`app/api/v1/workspaces.py`）：multipart `file`（仅 `.xml`）+ 可选 `workspace_name`；流式落盘 `DATA_DIR/uploads/` 并受 `MAX_UPLOAD_MB` 限制；新导入 201，幂等命中 200；校验失败上传文件删除。
+- 响应模型（`app/schemas/imports.py`）：`XmlImportSummary`（`job_id`、`workspace_id`、`sha256`、`idempotent*`、`model_exchange_version`、`generator`、`export_date`、`export_config`、`table_counts`、`rvf_binary_count`、`rvf_binary_items`（`external_xid`/`desc_raw_ref`/`payload_bytes`/`payload_sha256`/`base64_valid`）、`mixed_description_count`、`libraries_auto_created`、`dangling_edge_count`、`dangling_edge_samples`、`warnings`、`duration_ms`）。
+- 依赖：`pyproject.toml` 新增 `lxml>=5.2`。
+- 测试 `tests/test_xml_importer.py`（9 例）：
+  1. 合成 XML 经 HTTP 端到端导入：ExportConfig/ExportDate/generator/元模型计数（10/10/8/5/0）、2 libraries、48 items、49 parts；**RVF 恰好 2 条 `xid-sg-005`/`xid-ep-004`**，DB 中 `desc_format='rvf_binary'` 且 `desc_plain IS NULL`、全库无 `desc_plain=''`、告警文本含数量与 xid、原始负载文件内容与 XML 一致；属性转换、HARA→ECU 递归 CTE 可达、外键/完整性检查、job succeeded/100、workspace metadata 保留。
+  2. 重复上传同文件：第二次 200 + `idempotent=true`，workspace 复用，数据不翻倍，仅 2 个 RVF 文件。
+  3. Description 规则矩阵 7 种：Binary-only、Plain、Plain+Binary 混合、空 Description、空白 Plain、空 Plain+Binary、非法 base64 → 3 条 RVF、告警与落盘文件精确。
+  4. 前向/后向/自引用边 + 缺失 defXid + 不存在目标：`chunk_size=1` 下回填正确，悬空边 2 条、样例 reason 精确。
+  5. `chunk_size=4` 流式 25 Item/24 Part：进度回调单调且 ≤99，全部边解析。
+  6. 默认命名空间 XML、显式/自动 Library、TypeAttributes 绑定、int/enum/multivalue/unknown 属性转换与告警。
+  7. 错误拦截：非法扩展名/空文件/畸形 XML/错误根节点/Items 早于 Meta/未知 ItemType/未知 PartType/重复 Item xid/PartType 引用未知 owner/重复元模型 sid；失败后 workspace=0、failed job 8 条且 `workspace_id IS NULL`。
+  8. 流中途失败（未知 PartType）：workspace/items/parts/libraries 全部清理，RVF 落盘目录清理，仅留 1 条 failed job。
+  9. 未知 parentSid、未知 status、非法 sortOrder 的告警与回退值。
+
+**未覆盖 / 边界**
+
+- 真实大文件（30MB~500MB）未做内存/耗时压测；流式清理策略已实现，但 `xids` 映射与 `pending_by_target` 常驻内存（每条 Item 一个字符串键），百万级 Item 的内存占用待实测。
+- `import_jobs.progress` 按已读取字节比例估算（lxml 有预读缓冲），适合进度展示，不作为精确比例。
+- XML 中缺少显式 `<Libraries>` 时，Item 的 `library` key 会生成占位 Library（`name=key`），不会还原原库显示名。
+- 多值属性值仅识别 JSON 数组字符串或重复 `<Attribute>`；`<Binary>` 负载原样保存 base64 文本，未做解码后的业务解析（符合“不冒充已解析”原则）。
+- 未在真实 PostgreSQL 上执行（本机无 PG）；写入全部经 SQLAlchemy Core，理论兼容。
+- 未更新前端 `schema.d.ts`（待 TASK-013 联调时重生成）；未实现 SSE 进度端点（TASK-013）。
+
+**如何验证**
+
+```bash
+cd apps/api
+.venv/Scripts/python -m pytest tests/test_xml_importer.py -q   # 9 passed
+.venv/Scripts/python -m pytest -q -o addopts=""                # 36 passed
+# 手工验证（先启动后端并确保已 alembic upgrade head）：
+# curl -F "file=@../../fixtures/synthetic_demo/model_exchange_demo.xml" \\
+#      http://127.0.0.1:8000/api/v1/workspaces/import/xml
 ```
