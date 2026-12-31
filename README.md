@@ -17,7 +17,7 @@
 
 - [x] TASK-001 Monorepo 骨架、`.gitignore` 与 Docker Compose
 - [x] TASK-002 后端 FastAPI 基础框架、配置与健康检查
-- [ ] TASK-003 前端 Vite + React + TS + OpenAPI 类型链路
+- [x] TASK-003 前端 Vite + React + TS + OpenAPI 类型链路
 - 其余任务见 `tasks/STATUS.md`
 
 ## 本地启动（依赖 Docker Compose）
@@ -30,7 +30,7 @@ docker compose up -d         # 启动 PostgreSQL 16 + api + web
 
 - 数据库：`localhost:5432`（默认 `webtest / webtest`，见 `.env.example`）
 - 后端 API：`http://localhost:8000`（TASK-002 完成后提供 `/api/v1/health`）
-- 前端：`http://localhost:5173`（TASK-003 完成后提供页面）
+- 前端：`http://localhost:5173`（`apps/web` 下 `npm run dev`；首页展示后端健康状态）
 
 ## 安全红线
 
