@@ -1,11 +1,17 @@
-# TASK-001 占位镜像：保证 `docker compose config/build` 的 build context 有效。
-# 真实 API 镜像（Python 3.12 + FastAPI + uvicorn）在 TASK-002 中替换本文件。
+# WebTest API 镜像（真实版，TASK-002）
 FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
 
-COPY . .
+COPY pyproject.toml ./
+COPY app ./app
+
+RUN pip install --no-cache-dir .
 
 EXPOSE 8000
 
-CMD ["python", "-m", "http.server", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

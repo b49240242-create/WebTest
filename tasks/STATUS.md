@@ -8,7 +8,7 @@
 | 编号 | 任务 | 依赖 | 分支 | 状态 | 备注 |
 | --- | --- | --- | --- | --- | --- |
 | TASK-001 | Monorepo 骨架、`.gitignore` 与 Docker Compose | - | `feat/task-001-skeleton` | Review | 已按复审意见完成命名清理，待复审 |
-| TASK-002 | 后端 FastAPI 基础框架、配置与健康检查 | TASK-001 | - | Todo | |
+| TASK-002 | 后端 FastAPI 基础框架、配置与健康检查 | TASK-001 | `feat/task-002-fastapi` | Review | 待架构端审查；提交 `feat(api)` |
 | TASK-003 | 前端 Vite + React + TS + OpenAPI 类型链路 | TASK-001, 002 | - | Todo | |
 | TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | - | Todo | |
 | TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | - | Todo | |
@@ -54,4 +54,37 @@ cd WebTest
 git check-ignore -v --no-index data/x.sqlite a.db model-export.xml model-export-2026.xml .env node_modules/x dist/x .venv/x __pycache__/x.pyc
 python -c "import yaml,sys; yaml.safe_load(open('docker-compose.yml',encoding='utf-8')); print('yaml ok')"
 docker compose config    # 需在有 Docker 的环境执行
+```
+
+### TASK-002 → Review
+
+**完成了什么**
+
+- `apps/api/pyproject.toml`：`requires-python = ">=3.12"`；依赖 `fastapi`、`uvicorn[standard]`、`pydantic-settings`、`sqlalchemy[asyncio]`、`aiosqlite`、`psycopg[binary]`；`dev` 依赖 `pytest`、`httpx`。
+- `app/core/config.py`：`Settings`（pydantic-settings，读环境变量与 `.env`），提供 `async_database_url` / `sync_database_url` / `db_dialect`，自动把 `sqlite://` 映射为 `sqlite+aiosqlite://`、`postgresql://` 映射为 `postgresql+psycopg://`。
+- `app/core/db.py`：SQLAlchemy 2.0 异步引擎（惰性创建、URL 变化自动重建）、`check_database()`（`SELECT 1`，失败捕获降级）、SQLite 父目录自动创建、`dispose_engine()`。
+- `app/core/exceptions.py`：统一错误响应 `{"error": {"code", "message", "details"}}`，覆盖 `AppError`、`HTTPException`、`RequestValidationError`、未捕获异常。
+- `app/api/v1/health.py`：`GET /api/v1/health` → `{status, db_connected, db_dialect, version}`，`status` 为 `ok` / `degraded`。
+- `app/main.py`：`create_app()` 工厂、CORS（默认 `http://localhost:5173`）、lifespan（启动准备、关闭 dispose）、根路径导航 JSON。
+- `tests/`：4 个用例（健康 ok、数据库不可达降级、`/openapi.json` 与 `/docs`、404 统一错误格式）。
+- `apps/api/Dockerfile` 替换为真实镜像（`python:3.12-slim` + uvicorn），新增 `apps/api/.dockerignore`。
+
+**未覆盖 / 边界**
+
+- 本机测试运行在 Python 3.13.14（`winget` 安装的 3.12 未落到可用路径，`py -3.12` 不可用）；代码未使用 3.13 专属语法，`requires-python = ">=3.12"`，容器镜像固定 `python:3.12-slim`。
+- 本机无 Docker / PostgreSQL，未连真实 PostgreSQL 验证；`postgresql+psycopg` URL 映射只做了代码级检查，SQLite 分支有测试覆盖。
+- 鉴权、Alembic 迁移、业务模型不在本任务范围（TASK-004 / TASK-018）。
+
+**如何验证**
+
+```bash
+cd apps/api
+python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"
+.venv/Scripts/python -m pytest          # 4 passed
+.venv/Scripts/python -m uvicorn app.main:app --port 8000
+# curl http://127.0.0.1:8000/api/v1/health
+#  → {"status":"ok","db_connected":true,"db_dialect":"sqlite","version":"0.1.0"}
+# curl -I http://127.0.0.1:8000/docs      → 200
+# curl -I http://127.0.0.1:8000/openapi.json → 200
 ```
