@@ -10,8 +10,8 @@
 | TASK-001 | Monorepo 骨架、`.gitignore` 与 Docker Compose | - | `feat/task-001-skeleton` | Done | PR #1，merge `996c7bb` |
 | TASK-002 | 后端 FastAPI 基础框架、配置与健康检查 | TASK-001 | `feat/task-002-fastapi` | Done | PR #2，squash 合并 main `739dea7` |
 | TASK-003 | 前端 Vite + React + TS + OpenAPI 类型链路 | TASK-001, 002 | `feat/task-003-web` | Done | PR #3，squash 合并 main `f841490` |
-| TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | `feat/task-004-schema` | Review | 21 张表 + 初始迁移 `0001_initial_schema`；pytest 9 passed；待审查 |
-| TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | - | Todo | |
+| TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | `feat/task-004-schema` | Done | PR #4，squash 合并 main `f0a4079`（含 `sort_order` 默认值修复） |
+| TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | `feat/task-005-synthetic-fixtures` | Review | 48 Item / 49 Part；2 条 `<Binary>`-only RVF；pytest 14 passed |
 | TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | - | Todo | |
 | TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | - | Todo | |
 | TASK-008 | Workspace / 元模型 / 角色映射 API | TASK-004 | - | Todo | |
@@ -115,7 +115,7 @@ cd apps/web && npm ci && npm run gen:api && npm run build                # 零 T
 npm run preview    # http://localhost:4173 → 服务正常 / sqlite / 0.1.0
 ```
 
-### TASK-004 → Review
+### TASK-004 → Done
 
 **完成了什么**
 
@@ -143,5 +143,39 @@ cd apps/api
 alembic upgrade head          # 空库建 21 张表，alembic_version = 0001_initial_schema
 alembic downgrade base        # 回到空库
 alembic upgrade head --sql > /tmp/pg.sql   # 配 DATABASE_URL=postgresql... 可离线检查 PG DDL
-.venv/Scripts/python -m pytest            # 9 passed（4 health + 5 migrations）
+.venv/Scripts/python -m pytest            # 10 passed（4 health + 6 migrations，含 PG 方言整数默认值回归）
+```
+
+**合并记录**
+
+- 复审必改项已修复（`ad4d858`）：`MetaTypeAttribute.sort_order` 的 `server_default` 由 `false()` 改为 `text("0")`，与 `0001_initial_schema.py` 对齐；新增 `test_model_integer_defaults_compile_for_postgresql` 回归用例；`pytest` 10 passed。
+- PR #4 已 Squash and merge 至 `main`（`f0a4079`），分支已删除。
+
+### TASK-005 → Review
+
+**完成了什么**
+
+- 新增 `fixtures/synthetic_demo/generate_synthetic_demo.py`（仅标准库、确定性生成）：一次产出 `model_exchange_demo.xml`、`roles.json`、`manifest.json` 与本地 `synthetic_demo.sqlite`（`*.sqlite` 被 `.gitignore` 忽略，按需生成）。
+- 合成数据规模：10 ObjType / 10 ItemType / 8 PartType / 5 AttributeType / 8 条类型-属性绑定 / 10 条角色映射 / 2 个 Library；**48 个 Item**（HARA 4 → SG 6 → FSC 6 → FSR 10 → ECU 4；SVC 3 → IFC 4 → EP 5 → VLAN 3 → CTRL 3）；**49 条 Part**，边两端类型与 PartType 定义在脚本内断言匹配。
+- RVF 样例：`xid-sg-005`、`xid-ep-004` 两个 Item 的 `<Description>` 仅有 `<Binary encoding="base64">` 而无 `<Plain>`；SQLite 快照中 `desc_format='rvf_binary'`、`desc_plain IS NULL`、`desc_raw_ref='rvf/<external_xid>.rvf.b64'`，其余 46 个为 `plain`。
+- `model_exchange_demo.xml`：`<Info>`（含 `ExportConfig` 四项开关与 `ExportDate`）、`<Meta>`（`ObjTypes`/`ItemTypes`/`PartTypes`/`AttributeTypes` 含枚举值）、`<Items>`（属性、描述、内嵌 `<Parts>`）；`ObjType` 与 `ItemType` 共用 SID 集合，`PartType.defObjTypeSid` 直接指向目标 Item 类型。
+- `roles.json`：`profile=synthetic_demo` + 10 个逻辑角色（`HARA_Event`、`SafetyGoal`、…、`Controller`）；`manifest.json` 记录计数、各类型 Item/Part 数量、`rvf_binary_only_xids`、两条链路定义与文件清单。
+- 去标识化：所有名称/描述/IP 均为虚构；脚本内置哈希化敏感词守卫（生成前扫描全部文本，命中即抛错中止，黑名单仅存 SHA-256，不在公开仓重复旧词）。
+- `synthetic_demo.sqlite` 列集合与 ORM 10 张业务表（`workspaces`、`meta_*`、`role_mappings`、`libraries`、`items`、`parts`）逐一一致，外键校验为空；`conftest.py` 新增 session 级 `synthetic_demo_dir` 夹具供 TASK-006/007/010/011 测试直接复用。
+- 测试 `tests/test_synthetic_fixtures.py`（4 例）：两次生成字节一致且与仓库已提交的 XML/JSON 产物一致；XML 结构/计数/RVF 精确为 2 条；PartType 与两端类型匹配；SQLite 列集合=ORM、计数与 manifest 一致、RVF 行为、角色目标存在、两条链路可端到端到达且涵盖 2 个 RVF 节点。
+
+**未覆盖 / 边界**
+
+- `synthetic_demo.sqlite` 不入库（遵循 `*.sqlite` 忽略红线），使用方需先运行生成脚本或请求 `synthetic_demo_dir` 夹具。
+- 快照只包含 10 张核心业务表，不含 `issues`/`view_configs`/`users` 等治理与权限表；治理表由导入器或应用侧自行初始化。
+- 所有 Item 均为 `version_num=1 / Released / is_latest`，未构造历史版本与草稿态；多版本场景留待追溯/版本任务另造数据。
+- 除 2 条 RVF 外未刻意埋入一致性错误（悬空边、VLAN 冲突等），规则测试可在用例里按需改写夹具副本。
+
+**如何验证**
+
+```bash
+python fixtures/synthetic_demo/generate_synthetic_demo.py   # 生成 xml / roles / manifest / sqlite
+cd apps/api
+.venv/Scripts/python -m pytest tests/test_synthetic_fixtures.py -q   # 4 passed
+.venv/Scripts/python -m pytest -q                                    # 14 passed（4 health + 6 migrations + 4 fixtures）
 ```

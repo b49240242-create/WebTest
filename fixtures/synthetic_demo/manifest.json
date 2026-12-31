@@ -1,0 +1,70 @@
+{
+  "fixture": "synthetic_demo",
+  "schema_version": "1",
+  "deidentified": true,
+  "workspace": {
+    "name": "Synthetic Demo Workspace",
+    "source_type": "sqlite"
+  },
+  "counts": {
+    "obj_types": 10,
+    "item_types": 10,
+    "part_types": 8,
+    "attribute_types": 5,
+    "type_attribute_bindings": 8,
+    "role_mappings": 10,
+    "libraries": 2,
+    "items": 48,
+    "parts": 49,
+    "items_desc_plain": 46,
+    "items_desc_rvf_binary": 2
+  },
+  "items_by_type": {
+    "HARA": 4,
+    "SG": 6,
+    "FSC": 6,
+    "FSR": 10,
+    "ECU": 4,
+    "SVC": 3,
+    "IFC": 4,
+    "EP": 5,
+    "VLAN": 3,
+    "CTRL": 3
+  },
+  "parts_by_type": {
+    "PT_HARA_SG": 6,
+    "PT_SG_FSC": 6,
+    "PT_FSC_FSR": 10,
+    "PT_FSR_ECU": 10,
+    "PT_SVC_IFC": 4,
+    "PT_IFC_EP": 5,
+    "PT_EP_VLAN": 5,
+    "PT_VLAN_CTRL": 3
+  },
+  "rvf_binary_only_xids": [
+    "xid-sg-005",
+    "xid-ep-004"
+  ],
+  "chains": {
+    "safety": [
+      "HARA",
+      "SG",
+      "FSC",
+      "FSR",
+      "ECU"
+    ],
+    "soa": [
+      "SVC",
+      "IFC",
+      "EP",
+      "VLAN",
+      "CTRL"
+    ]
+  },
+  "files": [
+    "model_exchange_demo.xml",
+    "roles.json",
+    "manifest.json",
+    "synthetic_demo.sqlite"
+  ]
+}
