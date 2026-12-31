@@ -22,6 +22,7 @@
 - [x] TASK-005 脱敏合成测试夹具生成脚本（`fixtures/synthetic_demo/`，`python fixtures/synthetic_demo/generate_synthetic_demo.py` 重新生成）
 - [x] TASK-006 SQLite 快照只读导入器与 Schema 探测（`POST /api/v1/workspaces/import/sqlite`）
 - [x] TASK-007 ModelExchange XML 流式导入器（`POST /api/v1/workspaces/import/xml`，lxml 流式解析 + RVF 告警）
+- [x] TASK-008 Workspace / 元模型字典 / 角色映射 API（`GET/DELETE /api/v1/workspaces/{id}`、`/meta/*`、`role-mappings`）
 - 其余任务见 `tasks/STATUS.md`
 
 ## 本地启动（依赖 Docker Compose）
@@ -37,6 +38,9 @@ docker compose up -d         # 启动 PostgreSQL 16 + api + web
 - 数据库迁移：`cd apps/api && alembic upgrade head`（默认读 `DATABASE_URL`，无则用 `./data/webtest.dev.db`）
 - 导入 SQLite 快照：`POST /api/v1/workspaces/import/sqlite`（multipart `file`，可选 `adapter` JSON / `workspace_name`；重复导入同一快照返回 200 与 `idempotent=true`）
 - 导入 ModelExchange XML：`POST /api/v1/workspaces/import/xml`（multipart `file`，可选 `workspace_name`；lxml 流式解析，RVF 二进制描述标 `rvf_binary` 且 `desc_plain=NULL` 并写告警，原始负载落盘 `DATA_DIR/rvf/<workspace_id>/`；重复导入同文件返回 200 与 `idempotent=true`）
+- Workspace 管理：`GET /api/v1/workspaces`（`limit`/`offset`/`source_type` 过滤）、`GET /api/v1/workspaces/{id}`（含计数与类型分布）、`DELETE /api/v1/workspaces/{id}`（按依赖顺序清理全部关联行 + `DATA_DIR/rvf/<workspace_id>/`）
+- 元模型字典：`GET /api/v1/workspaces/{id}/meta/summary`、`/meta/dictionary`、`/meta/item-types`、`/meta/part-types`、`/meta/attribute-types`、`/meta/obj-types`、`/meta/enums`、`GET /api/v1/meta/enums`（前端零硬编码 SID）
+- 角色映射：`GET/PUT /api/v1/workspaces/{id}/meta/role-mappings`（PUT 请求体与 `roles.json` 同构，全量替换并校验 `target_sid`）、`POST .../meta/role-mappings/import`（上传 `.json` 文件）
 - 前端：`http://localhost:5173`（`apps/web` 下 `npm run dev`；首页展示后端健康状态）
 
 ## 安全红线

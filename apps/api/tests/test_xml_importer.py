@@ -791,3 +791,20 @@ def test_invalid_item_parent_type_and_sort_order_warnings(tmp_path):
         assert sort_orders == [0, 0]
     finally:
         conn.close()
+
+def test_rvf_filename_component_collision_defense():
+    """替换字符与超长名称都会追加原值短哈希，避免不同 xid 落盘撞名。"""
+    from app.services.importer.sw_xml_importer import _safe_filename_component
+
+    assert _safe_filename_component("xid-sg-005") == "xid-sg-005"
+    replaced = _safe_filename_component("a/b")
+    literal = _safe_filename_component("a_b")
+    assert literal == "a_b"
+    assert replaced != literal
+    assert replaced.startswith("a_b_")
+    assert _safe_filename_component("a b") != _safe_filename_component("a_b")
+    long_name = "x" * 200
+    truncated = _safe_filename_component(long_name)
+    assert len(truncated) <= 80 and truncated.startswith("x" * 67)
+    # 不同原始值即使清理后前缀相同也必须不同
+    assert _safe_filename_component("x" * 200) != _safe_filename_component("x" * 199 + "y")

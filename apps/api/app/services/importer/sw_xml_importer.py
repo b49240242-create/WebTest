@@ -164,8 +164,11 @@ def _parse_int(value: Any, default: int) -> int:
 
 
 def _safe_filename_component(value: str, max_length: int = 80) -> str:
+    stripped = value.strip("._")
     cleaned = _SAFE_NAME_RE.sub("_", value).strip("._") or "item"
-    if len(cleaned) <= max_length:
+    # 仅当原始值未被替换且未超长时直接使用清理结果；
+    # 发生字符替换（如 a/b 与 a_b 都会变成 a_b）时也追加原值短哈希，避免落盘撞名
+    if cleaned == stripped and len(cleaned) <= max_length:
         return cleaned
     suffix = hashlib.sha256(value.encode("utf-8")).hexdigest()[:12]
     return f"{cleaned[: max_length - 13]}_{suffix}"
@@ -935,7 +938,16 @@ def _store_binary_payload(
         directory = state.rvf_store_dir / str(state.workspace_id)
         directory.mkdir(parents=True, exist_ok=True)
         filename = f"{_safe_filename_component(external_xid)}.rvf.b64"
-        target = directory / filename
+        base_dir = directory.resolve()
+        target = (base_dir / filename).resolve()
+        # 纵深防御：落盘路径必须仍位于 RVF 目录直属子文件中，拒绝任何路径穿越
+        if target.parent != base_dir or target.name != filename:
+            raise XmlImportError(
+                "invalid_rvf_path",
+                f"Refusing to write RVF payload outside the RVF store directory: {filename!r}",
+                400,
+                details={"external_xid": external_xid},
+            )
         target.write_bytes(payload_bytes)
         state.rvf_files_written.append(target)
         desc_raw_ref = f"rvf/{state.workspace_id}/{filename}"
