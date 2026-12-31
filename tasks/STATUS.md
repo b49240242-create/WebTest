@@ -7,10 +7,10 @@
 
 | 编号 | 任务 | 依赖 | 分支 | 状态 | 备注 |
 | --- | --- | --- | --- | --- | --- |
-| TASK-001 | Monorepo 骨架、`.gitignore` 与 Docker Compose | - | `feat/task-001-skeleton` | Review | 已按复审意见完成命名清理，待复审 |
-| TASK-002 | 后端 FastAPI 基础框架、配置与健康检查 | TASK-001 | `feat/task-002-fastapi` | Review | 待架构端审查；提交 `feat(api)` |
-| TASK-003 | 前端 Vite + React + TS + OpenAPI 类型链路 | TASK-001, 002 | `feat/task-003-web` | Review | 基于 `feat/task-002-fastapi`；待审查；提交 `feat(web)` |
-| TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | - | Todo | |
+| TASK-001 | Monorepo 骨架、`.gitignore` 与 Docker Compose | - | `feat/task-001-skeleton` | Done | PR #1，merge `996c7bb` |
+| TASK-002 | 后端 FastAPI 基础框架、配置与健康检查 | TASK-001 | `feat/task-002-fastapi` | Done | PR #2，squash 合并 main `739dea7` |
+| TASK-003 | 前端 Vite + React + TS + OpenAPI 类型链路 | TASK-001, 002 | `feat/task-003-web` | Review | PR #3，base 已切到 `main`（head `1b4263e`，独立 26 文件 diff）；复审意见已处理，待合并 |
+| TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | `feat/task-004-schema` | In Progress | |
 | TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | - | Todo | |
 | TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | - | Todo | |
 | TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | - | Todo | |
@@ -104,7 +104,8 @@ python -m venv .venv
 - 未添加前端单测（Vitest / Playwright 不在本任务验收范围）。
 - 仅用 Vite preview + 无头 Edge 验证渲染，未做人工交互操作。
 - shadcn/ui 目前只落了 `Button` 组件与配置，其余组件按后续任务用 `npx shadcn add` 补齐。
-- 本分支基于 `feat/task-002-fastapi`（TASK-002 合并后需把 PR base 切到 `main`）。
+- 分支已 rebase 到最新 main 并切 base 为 `main`（原 `88efb7b` → `1b4263e`，树内容一致，PR 现为 TASK-003 独立 26 文件 diff）。
+- 复审必改项（`apps/web/Dockerfile` 最终阶段保留 `COPY . /usr/share/nginx/html`）：当前 head 已确认最终阶段仅 `COPY nginx.conf` + `COPY --from=build /app/dist /usr/share/nginx/html`，无整目录 COPY；并补注释防回归。
 
 **如何验证**
 
