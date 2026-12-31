@@ -1,26 +1,26 @@
-# Web-SWR 全栈总体架构设计方案
+# WebTest 全栈总体架构设计方案
 
-> **定位**：面向汽车电子与功能安全/AUTOSAR 工程场景的网页版 SystemWeaver（SWR）协同建模与分析平台。  
+> **定位**：面向汽车电子与功能安全/AUTOSAR 工程场景的网页版协同建模与分析平台（参考通用建模工具的元模型驱动理念）。  
 > **设计原则**：元模型配置驱动（零硬编码业务 SID）、双模数据源（SQLite 快照导入 + 生产级 PostgreSQL）、读写分离演进、端到端可追溯、前后端契约优先。  
-> **适用仓库**：`G:\Workspace\Web-SWR`（对应 `WebTest` 协作仓，**公开仓严禁提交真实业务 `.sqlite`、`swHelp.xml` 或密钥**）。
+> **适用仓库**：`G:\Workspace\WebTest`（**公开仓严禁提交真实业务 `.sqlite`、`model-export.xml` 或密钥**）。
 
 ---
 
 ## 1. 建设目标与边界
 
 ### 1.1 核心目标
-1. **还原 SWR 核心心智模型**：完整抽象 `Library`（权限容器）、`ObjType / ItemType / PartType / AttributeType`（元模型）、`Item`（版本化节点）、`Part`（带类型与属性的有向边）、`Issue`（变更/问题）、`ViewConfig`（Grid/Graph/Document/Check 视图）。
+1. **还原元模型驱动的核心心智模型**：完整抽象 `Library`（权限容器）、`ObjType / ItemType / PartType / AttributeType`（元模型）、`Item`（版本化节点）、`Part`（带类型与属性的有向边）、`Issue`（变更/问题）、`ViewConfig`（Grid/Graph/Document/Check 视图）。
 2. **打通真实工程数据链路**：
-   - 阶段一（只读分析与可视化）：支持导入 SWR 导出的 `.sqlite` 快照和 XML 导出包（`SystemWeaver5` XML），完成结构树浏览、端到端追溯、网络拓扑/SOA 链路可视化和一致性检查。
+   - 阶段一（只读分析与可视化）：支持导入参考工具导出的 `.sqlite` 快照和 XML 导出包（`<ModelExchange>` XML），完成结构树浏览、端到端追溯、网络拓扑/SOA 链路可视化和一致性检查。
    - 阶段二（协同编辑与版本管理）：支持在线创建/修改草稿、发布冻结版本（Immutable Released Version）、权限校验（Library ACL）、审计日志与差异对比。
-   - 阶段三（生态对接与自动化）：提供 REST / OpenAPI、ReqIF/Excel 导出导入，以及面向 AI 助手的只读/受控 MCP 接口思路（对齐 R53 `Utby` 的版本保护与投影返回理念）。
+   - 阶段三（生态对接与自动化）：提供 REST / OpenAPI、ReqIF/Excel 导出导入，以及面向 AI 助手的只读/受控 MCP 接口思路（对齐参考工具新版本的版本保护与投影返回理念）。
 3. **非目标（首版不做）**：
    - 首版不复刻 Windows 桌面端 DevExpress 全部复杂 Ribbon/打印控件。
-   - 首版不直接反向写入生产 SWR Server 数据库，仅通过导入快照或受控 API 同步。
+   - 首版不直接反向写入生产建模服务端数据库，仅通过导入快照或受控 API 同步。
 
 ### 1.2 核心约束
 - **禁止硬编码业务 SID**：不同车厂/项目的 `ItemType`、`PartType`、`AttributeType` SID 与角色映射不同，必须由元模型表 + 可配置的 Role Mapping Profile（如 `roles.json`）驱动。
-- **富文本兼容**：SWR 的 `Description` 常以二进制 RVF 格式存储（`<Binary>` Base64），解析层必须显式区分 `plain_text`、`rvf_raw`、`html_rendered`，**不得静默丢弃或假装纯文本已解析**。
+- **富文本兼容**：参考工具的 `Description` 常以二进制 RVF 格式存储（`<Binary>` Base64），解析层必须显式区分 `plain_text`、`rvf_raw`、`html_rendered`，**不得静默丢弃或假装纯文本已解析**。
 - **版本不可变性**：`Released` 状态的 Item 禁止原地修改，任何编辑必须走 `Create New Version` 生成新草稿节点。
 
 ---
@@ -66,7 +66,7 @@
 | --- | --- | --- |
 | **后端框架** | **Python 3.12 + FastAPI + Pydantic v2** | 生态最适合处理 SQLite 快照、XML 流式解析（`lxml`）、RVF/富文本解析、Excel/ReqIF 导入导出；自动生成 OpenAPI 3.1 契约，方便前后端并行开发与联调。 |
 | **ORM / 迁移** | **SQLAlchemy 2.0 + Alembic** | 兼容 SQLite（单机开发/CI 测试）与 PostgreSQL（生产多用户并发写与 JSONB 索引），实现平滑切换。 |
-| **主数据库** | **开发态 SQLite → 生产态 PostgreSQL 16+** | PostgreSQL 的 `JSONB`（动态属性）、`WITH RECURSIVE`（路径查询与多跳追溯）、部分索引与行级并发写能力直接对应 SWR R53 演进方向。 |
+| **主数据库** | **开发态 SQLite → 生产态 PostgreSQL 16+** | PostgreSQL 的 `JSONB`（动态属性）、`WITH RECURSIVE`（路径查询与多跳追溯）、部分索引与行级并发写能力直接对应参考工具新版本的演进方向。 |
 | **前端框架** | **React 19 + TypeScript + Vite** | 生态成熟、热更新快；结合 `TanStack Table / Virtual` 可流畅承载万级节点树与属性表格。 |
 | **图谱与拓扑** | **React Flow (`@xyflow/react`) + `elkjs`** | 原生支持分层自动布局（ELK Layered）、自定义节点/端口/VLAN 连线、缩放平移、小地图与链路高亮，非常适合 HARA→SG→FSC→FSR→ECU 及网络拓扑全链路。 |
 | **状态与通信** | **TanStack Query + Zustand + openapi-typescript** | 服务端缓存与失效由 TanStack Query 管理，UI 状态（选中节点、分栏宽度、当前视图 Tab）由 Zustand 管理，类型由后端 OpenAPI 自动生成，消除前后端字段漂移。 |
@@ -88,10 +88,10 @@
 
 ### 3.2 实例与版本表（Instance Layer）
 1. **`libraries`**：权限与归属容器（`id`, `workspace_id`, `parent_id`, `name`, `inherit_acl`, `description`）。
-2. **`items`**：逻辑对象与版本化节点（对齐 SWR `xID` Handle + Version 概念）：
+2. **`items`**：逻辑对象与版本化节点（对齐外部对象 Handle + Version 概念）：
    - `id` (UUID PK)
    - `workspace_id`
-   - `external_xid` (如 `x040000000013F2B7`, 同 workspace 唯一)
+   - `external_xid` (外部对象 ID，如 `ext-000000000013F2B7`，同 workspace 唯一)
    - `lineage_id` (同一逻辑对象的多个版本共享同一个 `lineage_id`)
    - `item_type_sid` (FK → `meta_item_types`)
    - `library_id` (FK → `libraries`)
@@ -107,7 +107,7 @@
 3. **`parts`**：有向带属性关系边（`owner_item` → `def_item`）：
    - `id` (UUID PK)
    - `workspace_id`
-   - `external_xid` (可选，来自 SWR 快照)
+   - `external_xid` (可选，来自导入快照)
    - `part_type_sid` (FK → `meta_part_types`)
    - `owner_item_id` (FK → `items.id`)
    - `def_item_id` (FK → `items.id`)
@@ -119,10 +119,10 @@
 
 ### 3.3 变更、视图与权限表（Governance Layer）
 1. **`issues` & `issue_refs`**：问题/变更工单及其与 `items`/`parts` 的关联，支持状态机（`New` → `Assigned` → `Resolved` → `Closed`）。
-2. **`view_configs`**：声明式视图配置（JSON Schema 化），对应 SWR 的 `XGRD`（Grid）、`XGRP`（Graph）、`XCHT`（Chart）、Consistency Check 规则。
+2. **`view_configs`**：声明式视图配置（JSON Schema 化），对应参考工具的 Grid / Graph / Chart / Consistency Check 等视图与规则配置。
 3. **`consistency_runs` & `consistency_findings`**：记录每次一致性检查的规则版本、命中对象、严重度（`error`/`warning`/`info`）及修复建议。
 4. **`users`, `groups`, `group_members`, `library_acls`**：基于 Library 继承的 RBAC/ACL（`read` / `write` / `release` / `admin`）。
-5. **`audit_logs`**：全量写操作审计（操作人、时间、对象 `xID`、变更前后 JSON Diff、原因）。
+5. **`audit_logs`**：全量写操作审计（操作人、时间、对象 `external_xid`、变更前后 JSON Diff、原因）。
 6. **`import_jobs`**：异步导入任务状态表（`status`, `progress`, `stats_json`, `warnings_json`, `error_message`），通过 SSE 推送到前端。
 
 ---
@@ -133,18 +133,18 @@
 1. **SQLite 快照导入器**：
    - 采用**只读模式**（`file:path?mode=ro`）打开上传的 `.sqlite` 文件，先执行 **Schema 探测**（表清单、列结构、主键/外键关系、行数采样），再通过可插拔 Adapter 映射到标准中间格式（IR）。
    - 分批事务写入（Chunk size = 1,000），避免大文件 OOM；输出导入报告（导入的 `ItemType`/`PartType`/`Item`/`Part` 数量、未识别字段、孤立边告警）。
-2. **SystemWeaver XML 流式导入器**：
-   - 使用 `lxml.etree.iterparse` 流式解析 `<SystemWeaver5>`（应对 30MB~500MB+ 的导出包，如 `swHelp.xml`）。
+2. **ModelExchange XML 流式导入器**：
+   - 使用 `lxml.etree.iterparse` 流式解析 `<ModelExchange>`（应对 30MB~500MB+ 的导出包，如 `model-export.xml`）。
    - 严格区分 `<Plain>` 与 `<Binary>` RVF 描述：若 `IncludePlainDescriptionsValue=False` 且仅有 `<Binary>`，入库时标记 `desc_format='rvf_binary'` 并记录告警，**绝不假装纯文本已提取**。
    - 同时保留原始 `<ExportConfig>`、`<ExportDate>`、`<ExportedItem>` 元数据到 `workspaces.metadata_json`。
 3. **导入幂等性**：以 `(workspace_id, external_xid, version_label)` 作为幂等键，支持重复导入检测与差异提示。
 
 ### 4.2 查询与多跳追溯引擎（`services/query/`）
 为避免首版过度设计完整脚本语言解释器，分两层演进：
-- **V1 结构化路径查询 DSL（JSON / 简化 SPath 子集）**：
+- **V1 结构化路径查询 DSL（JSON）**：
   - 支持常见轴操作：出边 `/PartTypeSID`、入边（反查）`<-PartTypeSID`、属性过滤 `[attr = 'value']`、类型过滤 `[:ItemTypeSID]`、深度上限 `max_depth`（默认 6，防环 `visited` 集合保护）。
   - 底层编译为 PostgreSQL `WITH RECURSIVE`（SQLite 亦兼容基础递归 CTE），单次请求强制限流 `max_nodes`（默认 500，可调至 2,000）并支持分页。
-- **V2 SPath 兼容层**：逐步补充 `Select`、`OrderBy`、`Matches`、`HasPart`、`HasAttribute` 等常用算子。
+- **V2 查询兼容层**：逐步补充 `Select`、`OrderBy`、`Matches`、`HasPart`、`HasAttribute` 等常用算子。
 
 ### 4.3 一致性检查引擎（`services/checker/`）
 规则以声明式 JSON/YAML 注册（可热加载、可按 `role_mapping` 复用），预置核心规则包：
@@ -168,11 +168,11 @@
 
 ## 5. 前端信息架构与核心交互（`apps/web/`）
 
-采用 **经典 IDE / SWR 工作台三栏布局**，支持拖拽分栏与暗/亮主题：
+采用 **经典 IDE / 建模工作台三栏布局**，支持拖拽分栏与暗/亮主题：
 
 1. **顶部工具栏（Top Bar）**：
    - Workspace / 快照切换器（清晰标识当前是 `Read-Only Snapshot` 还是 `Editable Workspace`）
-   - 全局快速搜索（支持按名称、`xID`、SID 模糊查找，`Ctrl+K`）
+   - 全局快速搜索（支持按名称、外部 ID、SID 模糊查找，`Ctrl+K`）
    - 数据导入入口、一致性检查状态徽章、当前用户与角色
 2. **左侧导航栏（Left Rail + Tree）**：
    - 视图切换：`概览指标`、`结构树浏览器`、`元模型字典`、`端到端追溯`、`网络/SOA 拓扑`、`Grid/矩阵视图`、`一致性检查`、`导入与管理`
@@ -196,7 +196,7 @@
 
 1. **认证与授权**：
    - V1 支持本地 JWT 登录（开发态可配单机匿名只读模式，显式标注）。
-   - V2 对接企业 OIDC / Entra ID（对齐 SWR R53 REST API 的认证演进）。
+   - V2 对接企业 OIDC / Entra ID（对齐参考工具新版本的 REST API 认证演进）。
    - 权限粒度：`Library` 级 ACL（支持父子继承 + 局部覆盖）决定 `Item` 读写与发布权限。
 2. **数据安全与脱敏**：
    - 公开仓库（`WebTest`）**只允许存放源码、脱敏测试夹具（synthetic fixtures）和文档**。
@@ -211,7 +211,7 @@
 ## 7. 推荐仓库目录结构
 
 ```text
-Web-SWR/
+WebTest/
 ├── docs/
 │   ├── architecture.md          # 本文档
 │   └── conventions.md           # 协作规范与安全红线
@@ -254,7 +254,7 @@ Web-SWR/
 | 阶段 | 里程碑 | 核心交付 |
 | --- | --- | --- |
 | **Phase 0** | 工程骨架与契约 | Monorepo 结构、Docker Compose、FastAPI 健康检查、React 工作台空壳、OpenAPI 类型生成打通 |
-| **Phase 1** | 元模型与数据导入 | DB Schema + Alembic 迁移、SQLite 只读导入器、SWR XML 流式导入器（含 RVF 告警）、合成测试夹具 |
+| **Phase 1** | 元模型与数据导入 | DB Schema + Alembic 迁移、SQLite 只读导入器、ModelExchange XML 流式导入器（含 RVF 告警）、合成测试夹具 |
 | **Phase 2** | 核心查询与只读 API | 元模型 API、懒加载树/引用/检索、多跳追溯 CTE 引擎、一致性检查引擎与基础规则包 |
 | **Phase 3** | 前端浏览与矩阵视图 | 三栏工作台、Overview 仪表盘、虚拟树、动态属性表单、Configurable Grid + Excel 导出 |
 | **Phase 4** | 图谱与拓扑全链路 | React Flow + ELKjs 追溯画布、SOA/网络拓扑全链路视图、一致性检查定位联动 |

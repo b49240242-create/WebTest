@@ -1,7 +1,7 @@
-# Web-SWR 全量任务拆解与验收清单（WorkBuddy 执行版）
+# WebTest 全量任务拆解与验收清单（WorkBuddy 执行版）
 
 > **协作说明**：本清单与 `docs/architecture.md` 一一对应。WorkBuddy 按依赖顺序拉分支执行，每完成一个任务更新 `tasks/STATUS.md` 并推送到仓库；推送后交由我读取仓库做代码审查与验收。  
-> **安全底线**：所有测试和演示只能使用 `fixtures/synthetic_demo/` 下的**脱敏合成数据**，禁止向公开仓提交真实 `.sqlite`、`swHelp.xml` 或 `.env`。
+> **安全底线**：所有测试和演示只能使用 `fixtures/synthetic_demo/` 下的**脱敏合成数据**，禁止向公开仓提交真实 `.sqlite`、`model-export*.xml` 或 `.env`。
 
 ---
 
@@ -15,7 +15,7 @@
 | TASK-004 | M1 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | 中 |
 | TASK-005 | M1 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | 小 |
 | TASK-006 | M1 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | 大 |
-| TASK-007 | M1 | SWR XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | 大 |
+| TASK-007 | M1 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | 大 |
 | TASK-008 | M2 | Workspace / 元模型 / 角色映射 API | TASK-004 | 中 |
 | TASK-009 | M2 | Item / 树懒加载 / 反向引用 / 模糊搜索 API | TASK-004, 008 | 中 |
 | TASK-010 | M2 | 多跳追溯与路径查询引擎（递归 CTE + 防环） | TASK-009 | 大 |
@@ -36,7 +36,7 @@
 - **目标**：搭建 `apps/api`、`apps/web`、`docs`、`tasks`、`fixtures` 标准目录；提供 `.env.example`、`docker-compose.yml`（PostgreSQL 16 + api + web）及完善的 `.gitignore`。
 - **改动范围**：根目录配置文件与空目录占位。
 - **验收标准**：
-  - `.gitignore` 明确忽略 `*.sqlite`、`*.db`、`swHelp*.xml`、`data/`、`.env`、`node_modules/`、`dist/`、`.venv/`、`__pycache__/`。
+  - `.gitignore` 明确忽略 `*.sqlite`、`*.db`、`model-export*.xml`、`*.gridview.xml`、`*.graphview.xml`、`data/`、`.env`、`node_modules/`、`dist/`、`.venv/`、`__pycache__/`。
   - `docker compose config` 校验通过，无语法错误。
 
 ### TASK-002：后端 FastAPI 基础框架、配置与健康检查
@@ -66,7 +66,7 @@
   - `items` 包含 `lineage_id`、`version_num`、`status`、`is_frozen`、`desc_format`、`desc_plain` 字段。
 
 ### TASK-005：脱敏合成测试夹具生成脚本（`synthetic_demo`）
-- **目标**：编写脚本生成完全脱敏的最小可运行测试夹具（包含约 30~50 个模拟节点、完整 `HARA → SG → FSC → FSR → ECU` 与 `SOA Service → Interface → Endpoint → VLAN → Controller` 链路、以及模拟的 `<SystemWeaver5>` XML 样例，其中刻意包含 2 条只有 `<Binary>` RVF 没有 `<Plain>` 的描述以验证告警逻辑）。
+- **目标**：编写脚本生成完全脱敏的最小可运行测试夹具（包含约 30~50 个模拟节点、完整 `HARA → SG → FSC → FSR → ECU` 与 `SOA Service → Interface → Endpoint → VLAN → Controller` 链路、以及模拟的 `<ModelExchange>` XML 样例，其中刻意包含 2 条只有 `<Binary>` RVF 没有 `<Plain>` 的描述以验证告警逻辑）。
 - **改动范围**：`fixtures/synthetic_demo/`。
 - **验收标准**：
   - 夹具不含任何真实公司名、真实人名或专有业务数据。
@@ -80,8 +80,8 @@
   - 导入完成后返回统计摘要（各表导入条数、未映射列、悬空边数量与耗时）。
   - 单测覆盖合成 SQLite 快照导入与损坏文件/非法扩展名拦截。
 
-### TASK-007：SWR XML 流式导入器（含 RVF 告警标记）
-- **目标**：使用 `lxml.etree.iterparse` 流式解析 `<SystemWeaver5>` XML（支持大文件，避免整树载入内存），解析 `<Info>`、`<Meta>`（`ObjTypes`/`ItemTypes`/`PartTypes`/`AttributeTypes`）和 `<Items>`。
+### TASK-007：ModelExchange XML 流式导入器（含 RVF 告警标记）
+- **目标**：使用 `lxml.etree.iterparse` 流式解析 `<ModelExchange>` XML（支持大文件，避免整树载入内存），解析 `<Info>`、`<Meta>`（`ObjTypes`/`ItemTypes`/`PartTypes`/`AttributeTypes`）和 `<Items>`。
 - **改动范围**：`apps/api/app/services/importer/sw_xml_importer.py`、对应路由 `POST /api/v1/workspaces/import/xml`。
 - **验收标准**：
   - 若 `<Description>` 仅有 `<Binary>` 而无 `<Plain>`，必须设置 `desc_format='rvf_binary'` 并写入导入告警，**不得写入空字符串冒充已解析**。
