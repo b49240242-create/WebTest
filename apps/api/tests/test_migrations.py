@@ -102,6 +102,27 @@ def test_migrated_schema_matches_orm_metadata(migrated_sqlite):
     engine.dispose()
 
 
+def test_model_integer_defaults_compile_for_postgresql():
+    """回归：整数列不得误用布尔 server_default（如 sort_order 曾写成 false()）。"""
+    from sqlalchemy.dialects import postgresql
+    from sqlalchemy.schema import CreateTable
+
+    ddl = str(
+        CreateTable(Base.metadata.tables["meta_type_attributes"]).compile(
+            dialect=postgresql.dialect()
+        )
+    )
+    sort_line = next(line for line in ddl.splitlines() if "sort_order" in line)
+    assert "DEFAULT 0" in sort_line
+    assert "false" not in sort_line.lower()
+
+    parts_ddl = str(
+        CreateTable(Base.metadata.tables["parts"]).compile(dialect=postgresql.dialect())
+    )
+    parts_sort = next(line for line in parts_ddl.splitlines() if "sort_order" in line)
+    assert "false" not in parts_sort.lower()
+
+
 def test_core_composite_indexes_exist(migrated_sqlite):
     engine = create_engine(migrated_sqlite)
     insp = inspect(engine)

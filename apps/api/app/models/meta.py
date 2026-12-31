@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -199,7 +200,7 @@ class MetaTypeAttribute(UUIDPrimaryKeyMixin, Base):
         Boolean, nullable=False, server_default=false(), default=False
     )
     sort_order: Mapped[int] = mapped_column(
-        nullable=False, server_default=false(), default=0
+        nullable=False, server_default=text("0"), default=0
     )
 
 
