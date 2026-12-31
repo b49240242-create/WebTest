@@ -21,6 +21,7 @@
 - [x] TASK-004 核心数据库 Schema 与 Alembic 初始迁移
 - [x] TASK-005 脱敏合成测试夹具生成脚本（`fixtures/synthetic_demo/`，`python fixtures/synthetic_demo/generate_synthetic_demo.py` 重新生成）
 - [x] TASK-006 SQLite 快照只读导入器与 Schema 探测（`POST /api/v1/workspaces/import/sqlite`）
+- [x] TASK-007 ModelExchange XML 流式导入器（`POST /api/v1/workspaces/import/xml`，lxml 流式解析 + RVF 告警）
 - 其余任务见 `tasks/STATUS.md`
 
 ## 本地启动（依赖 Docker Compose）
@@ -35,6 +36,7 @@ docker compose up -d         # 启动 PostgreSQL 16 + api + web
 - 后端 API：`http://localhost:8000`（`/api/v1/health`）
 - 数据库迁移：`cd apps/api && alembic upgrade head`（默认读 `DATABASE_URL`，无则用 `./data/webtest.dev.db`）
 - 导入 SQLite 快照：`POST /api/v1/workspaces/import/sqlite`（multipart `file`，可选 `adapter` JSON / `workspace_name`；重复导入同一快照返回 200 与 `idempotent=true`）
+- 导入 ModelExchange XML：`POST /api/v1/workspaces/import/xml`（multipart `file`，可选 `workspace_name`；lxml 流式解析，RVF 二进制描述标 `rvf_binary` 且 `desc_plain=NULL` 并写告警，原始负载落盘 `DATA_DIR/rvf/<workspace_id>/`；重复导入同文件返回 200 与 `idempotent=true`）
 - 前端：`http://localhost:5173`（`apps/web` 下 `npm run dev`；首页展示后端健康状态）
 
 ## 安全红线
