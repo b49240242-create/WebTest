@@ -19,6 +19,7 @@
 - [x] TASK-002 后端 FastAPI 基础框架、配置与健康检查
 - [x] TASK-003 前端 Vite + React + TS + OpenAPI 类型链路
 - [x] TASK-004 核心数据库 Schema 与 Alembic 初始迁移
+- [x] TASK-005 脱敏合成测试夹具生成脚本（`fixtures/synthetic_demo/`，`python fixtures/synthetic_demo/generate_synthetic_demo.py` 重新生成）
 - 其余任务见 `tasks/STATUS.md`
 
 ## 本地启动（依赖 Docker Compose）

@@ -1,0 +1,589 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ModelExchange version="1.0" generator="webtest-synthetic-fixture">
+  <Info>
+    <Name>Synthetic Demo Workspace</Name>
+    <ExportDate>2026-01-01T00:00:00Z</ExportDate>
+    <ExportConfig>
+      <IncludePlainDescriptionsValue>True</IncludePlainDescriptionsValue>
+      <IncludeBinaryDescriptionsValue>True</IncludeBinaryDescriptionsValue>
+      <IncludePartsValue>True</IncludePartsValue>
+      <IncludeMetaModelValue>True</IncludeMetaModelValue>
+    </ExportConfig>
+  </Info>
+  <Meta>
+    <ObjTypes>
+      <ObjType sid="HARA" name="Hazardous Event" description="Object type for hazardous event." />
+      <ObjType sid="SG" name="Safety Goal" description="Object type for safety goal." />
+      <ObjType sid="FSC" name="Functional Safety Concept" description="Object type for functional safety concept." />
+      <ObjType sid="FSR" name="Functional Safety Requirement" description="Object type for functional safety requirement." />
+      <ObjType sid="ECU" name="Electronic Control Unit" description="Object type for electronic control unit." />
+      <ObjType sid="SVC" name="SOA Service" description="Object type for soa service." />
+      <ObjType sid="IFC" name="SOA Interface" description="Object type for soa interface." />
+      <ObjType sid="EP" name="SOA Endpoint" description="Object type for soa endpoint." />
+      <ObjType sid="VLAN" name="VLAN" description="Object type for vlan." />
+      <ObjType sid="CTRL" name="Controller" description="Object type for controller." />
+    </ObjTypes>
+    <ItemTypes>
+      <ItemType sid="HARA" name="Hazardous Event" description="Hazard analysis event of the synthetic demo." />
+      <ItemType sid="SG" name="Safety Goal" description="Top-level safety goal derived from a hazardous event." />
+      <ItemType sid="FSC" name="Functional Safety Concept" description="Functional safety concept element." />
+      <ItemType sid="FSR" name="Functional Safety Requirement" description="Functional safety requirement." />
+      <ItemType sid="ECU" name="Electronic Control Unit" description="Electronic control unit allocation target." />
+      <ItemType sid="SVC" name="SOA Service" description="Service-oriented architecture service." />
+      <ItemType sid="IFC" name="SOA Interface" description="Interface contract exposed by a service." />
+      <ItemType sid="EP" name="SOA Endpoint" description="Network endpoint binding an interface." />
+      <ItemType sid="VLAN" name="VLAN" description="Virtual LAN segment." />
+      <ItemType sid="CTRL" name="Controller" description="Network controller or gateway node." />
+    </ItemTypes>
+    <PartTypes>
+      <PartType sid="PT_HARA_SG" name="derivesSafetyGoal" ownerTypeSid="HARA" defObjTypeSid="SG" multiplicity="1..*" isReference="false" description="A hazardous event derives one or more safety goals." />
+      <PartType sid="PT_SG_FSC" name="hasFunctionalSafetyConcept" ownerTypeSid="SG" defObjTypeSid="FSC" multiplicity="1..*" isReference="false" description="A safety goal is refined by one or more FSC elements." />
+      <PartType sid="PT_FSC_FSR" name="refinesRequirement" ownerTypeSid="FSC" defObjTypeSid="FSR" multiplicity="1..*" isReference="false" description="An FSC element refines into functional safety requirements." />
+      <PartType sid="PT_FSR_ECU" name="allocatedTo" ownerTypeSid="FSR" defObjTypeSid="ECU" multiplicity="1..*" isReference="false" description="A requirement is allocated to an ECU." />
+      <PartType sid="PT_SVC_IFC" name="exposesInterface" ownerTypeSid="SVC" defObjTypeSid="IFC" multiplicity="1..*" isReference="false" description="A service exposes an interface." />
+      <PartType sid="PT_IFC_EP" name="bindsEndpoint" ownerTypeSid="IFC" defObjTypeSid="EP" multiplicity="0..*" isReference="false" description="An interface is bound to network endpoints." />
+      <PartType sid="PT_EP_VLAN" name="assignedToVlan" ownerTypeSid="EP" defObjTypeSid="VLAN" multiplicity="0..1" isReference="false" description="An endpoint is assigned to a VLAN." />
+      <PartType sid="PT_VLAN_CTRL" name="hostedByController" ownerTypeSid="VLAN" defObjTypeSid="CTRL" multiplicity="1..*" isReference="false" description="A VLAN is hosted by a controller or gateway." />
+    </PartTypes>
+    <AttributeTypes>
+      <AttributeType sid="AT_ASIL" name="ASIL Rating" dataType="enum" isMultivalue="false" description="Automotive safety integrity level." defaultValue="QM">
+        <EnumValues>
+          <EnumValue>QM</EnumValue>
+          <EnumValue>A</EnumValue>
+          <EnumValue>B</EnumValue>
+          <EnumValue>C</EnumValue>
+          <EnumValue>D</EnumValue>
+        </EnumValues>
+      </AttributeType>
+      <AttributeType sid="AT_SEVERITY" name="Severity" dataType="enum" isMultivalue="false" description="Severity class of a hazardous event." defaultValue="S0">
+        <EnumValues>
+          <EnumValue>S0</EnumValue>
+          <EnumValue>S1</EnumValue>
+          <EnumValue>S2</EnumValue>
+          <EnumValue>S3</EnumValue>
+        </EnumValues>
+      </AttributeType>
+      <AttributeType sid="AT_SAFE_STATE" name="Safe State" dataType="string" isMultivalue="false" description="Safe state description." />
+      <AttributeType sid="AT_VLAN_ID" name="VLAN Identifier" dataType="int" isMultivalue="false" description="Numeric VLAN identifier." />
+      <AttributeType sid="AT_IP_SUBNET" name="IP Subnet" dataType="string" isMultivalue="false" description="IPv4 subnet assigned to the endpoint." />
+    </AttributeTypes>
+  </Meta>
+  <Items>
+    <Item xid="xid-hara-001" typeSid="HARA" name="Unintended vehicle acceleration" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Hazardous event 'Unintended vehicle acceleration' identified during the synthetic hazard analysis.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_SEVERITY" value="S3" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-001" partTypeSid="PT_HARA_SG" defXid="xid-sg-001" sortOrder="0" />
+        <Part xid="xid-part-002" partTypeSid="PT_HARA_SG" defXid="xid-sg-005" sortOrder="1" />
+      </Parts>
+    </Item>
+    <Item xid="xid-hara-002" typeSid="HARA" name="Loss of steering assist torque" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Hazardous event 'Loss of steering assist torque' identified during the synthetic hazard analysis.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_SEVERITY" value="S3" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-003" partTypeSid="PT_HARA_SG" defXid="xid-sg-002" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-hara-003" typeSid="HARA" name="Brake request not applied" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Hazardous event 'Brake request not applied' identified during the synthetic hazard analysis.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_SEVERITY" value="S3" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-004" partTypeSid="PT_HARA_SG" defXid="xid-sg-003" sortOrder="0" />
+        <Part xid="xid-part-005" partTypeSid="PT_HARA_SG" defXid="xid-sg-006" sortOrder="1" />
+      </Parts>
+    </Item>
+    <Item xid="xid-hara-004" typeSid="HARA" name="Drive torque applied while parked" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Hazardous event 'Drive torque applied while parked' identified during the synthetic hazard analysis.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_SEVERITY" value="S2" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-006" partTypeSid="PT_HARA_SG" defXid="xid-sg-004" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-sg-001" typeSid="SG" name="Avoid unintended acceleration at standstill" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Safety goal: Avoid unintended acceleration at standstill.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-007" partTypeSid="PT_SG_FSC" defXid="xid-fsc-001" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-sg-002" typeSid="SG" name="Maintain steering assist or transition to safe state" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Safety goal: Maintain steering assist or transition to safe state.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-008" partTypeSid="PT_SG_FSC" defXid="xid-fsc-002" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-sg-003" typeSid="SG" name="Ensure brake request is applied within fault tolerance time" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Safety goal: Ensure brake request is applied within fault tolerance time.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-009" partTypeSid="PT_SG_FSC" defXid="xid-fsc-003" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-sg-004" typeSid="SG" name="Prevent drive torque while parked" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Safety goal: Prevent drive torque while parked.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="C" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-010" partTypeSid="PT_SG_FSC" defXid="xid-fsc-004" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-sg-005" typeSid="SG" name="Limit drive torque on torque sensor fault" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Binary encoding="base64">U1lOVEgtUlZGAXNnLTAwNQBTBvWgN0fT</Binary>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="C" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-011" partTypeSid="PT_SG_FSC" defXid="xid-fsc-005" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-sg-006" typeSid="SG" name="Warn the driver when degraded operation is active" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Safety goal: Warn the driver when degraded operation is active.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="B" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-012" partTypeSid="PT_SG_FSC" defXid="xid-fsc-006" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-fsc-001" typeSid="FSC" name="Dual channel torque plausibility check" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety concept element addressing 'Dual channel torque plausibility check'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-013" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-001" sortOrder="0" />
+        <Part xid="xid-part-014" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-002" sortOrder="1" />
+      </Parts>
+    </Item>
+    <Item xid="xid-fsc-002" typeSid="FSC" name="Redundant steering assist monitoring" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety concept element addressing 'Redundant steering assist monitoring'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-015" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-003" sortOrder="0" />
+        <Part xid="xid-part-016" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-010" sortOrder="1" />
+      </Parts>
+    </Item>
+    <Item xid="xid-fsc-003" typeSid="FSC" name="Brake request watchdog and fallback path" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety concept element addressing 'Brake request watchdog and fallback path'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-017" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-004" sortOrder="0" />
+        <Part xid="xid-part-018" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-005" sortOrder="1" />
+      </Parts>
+    </Item>
+    <Item xid="xid-fsc-004" typeSid="FSC" name="Park interlock torque inhibit" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety concept element addressing 'Park interlock torque inhibit'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="C" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-019" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-006" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-fsc-005" typeSid="FSC" name="Torque limit on sensor fault detection" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety concept element addressing 'Torque limit on sensor fault detection'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="C" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-020" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-007" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-fsc-006" typeSid="FSC" name="Driver warning via instrument cluster" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety concept element addressing 'Driver warning via instrument cluster'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="B" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-021" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-008" sortOrder="0" />
+        <Part xid="xid-part-022" partTypeSid="PT_FSC_FSR" defXid="xid-fsr-009" sortOrder="1" />
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-001" typeSid="FSR" name="Detect torque command implausibility within 20 ms" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Detect torque command implausibility within 20 ms.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-023" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-001" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="D" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-002" typeSid="FSR" name="Transition to zero torque on implausibility" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Transition to zero torque on implausibility.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+        <Attribute sid="AT_SAFE_STATE" value="Zero torque output" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-024" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-001" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="D" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-003" typeSid="FSR" name="Monitor steering assist torque feedback" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Monitor steering assist torque feedback.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-025" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-002" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="D" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-004" typeSid="FSR" name="Verify brake request application within 50 ms" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Verify brake request application within 50 ms.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-026" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-003" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="D" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-005" typeSid="FSR" name="Provide redundant brake request path" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Provide redundant brake request path.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+        <Attribute sid="AT_SAFE_STATE" value="Brake torque via secondary path" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-027" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-003" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="D" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-006" typeSid="FSR" name="Inhibit drive torque while park signal is active" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Inhibit drive torque while park signal is active.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="C" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-028" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-001" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="C" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-007" typeSid="FSR" name="Limit torque to 30 percent on sensor fault" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Limit torque to 30 percent on sensor fault.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="C" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-029" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-001" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="C" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-008" typeSid="FSR" name="Request driver warning on degraded mode" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Request driver warning on degraded mode.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="B" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-030" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-004" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="B" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-009" typeSid="FSR" name="Illuminate warning indicator until restart" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Illuminate warning indicator until restart.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="B" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-031" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-004" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="B" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-fsr-010" typeSid="FSR" name="Cut assist torque on feedback mismatch" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Functional safety requirement: Cut assist torque on feedback mismatch.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_ASIL" value="D" />
+        <Attribute sid="AT_SAFE_STATE" value="Assist torque disabled" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-032" partTypeSid="PT_FSR_ECU" defXid="xid-ecu-002" sortOrder="0">
+          <Attributes>
+            <Attribute sid="AT_ASIL" value="D" />
+          </Attributes>
+        </Part>
+      </Parts>
+    </Item>
+    <Item xid="xid-ecu-001" typeSid="ECU" name="Powertrain Controller" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Electronic control unit hosting allocated safety requirements: Powertrain Controller.</Plain>
+      </Description>
+    </Item>
+    <Item xid="xid-ecu-002" typeSid="ECU" name="Steering Controller" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Electronic control unit hosting allocated safety requirements: Steering Controller.</Plain>
+      </Description>
+    </Item>
+    <Item xid="xid-ecu-003" typeSid="ECU" name="Brake Controller" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Electronic control unit hosting allocated safety requirements: Brake Controller.</Plain>
+      </Description>
+    </Item>
+    <Item xid="xid-ecu-004" typeSid="ECU" name="Body Gateway Controller" version="1" versionNum="1" status="Released" isLatest="true" library="lib-safety">
+      <Description>
+        <Plain>Electronic control unit hosting allocated safety requirements: Body Gateway Controller.</Plain>
+      </Description>
+    </Item>
+    <Item xid="xid-svc-001" typeSid="SVC" name="TorqueRequestService" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>SOA service 'TorqueRequestService' offered to vehicle-level consumers.</Plain>
+      </Description>
+      <Parts>
+        <Part xid="xid-part-033" partTypeSid="PT_SVC_IFC" defXid="xid-ifc-001" sortOrder="0" />
+        <Part xid="xid-part-034" partTypeSid="PT_SVC_IFC" defXid="xid-ifc-004" sortOrder="1" />
+      </Parts>
+    </Item>
+    <Item xid="xid-svc-002" typeSid="SVC" name="BrakeRequestService" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>SOA service 'BrakeRequestService' offered to vehicle-level consumers.</Plain>
+      </Description>
+      <Parts>
+        <Part xid="xid-part-035" partTypeSid="PT_SVC_IFC" defXid="xid-ifc-002" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-svc-003" typeSid="SVC" name="SteeringAngleService" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>SOA service 'SteeringAngleService' offered to vehicle-level consumers.</Plain>
+      </Description>
+      <Parts>
+        <Part xid="xid-part-036" partTypeSid="PT_SVC_IFC" defXid="xid-ifc-003" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ifc-001" typeSid="IFC" name="TorqueRequestInterface" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Interface contract for 'TorqueRequestInterface'.</Plain>
+      </Description>
+      <Parts>
+        <Part xid="xid-part-037" partTypeSid="PT_IFC_EP" defXid="xid-ep-001" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ifc-002" typeSid="IFC" name="BrakeRequestInterface" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Interface contract for 'BrakeRequestInterface'.</Plain>
+      </Description>
+      <Parts>
+        <Part xid="xid-part-038" partTypeSid="PT_IFC_EP" defXid="xid-ep-002" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ifc-003" typeSid="IFC" name="SteeringAngleInterface" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Interface contract for 'SteeringAngleInterface'.</Plain>
+      </Description>
+      <Parts>
+        <Part xid="xid-part-039" partTypeSid="PT_IFC_EP" defXid="xid-ep-003" sortOrder="0" />
+        <Part xid="xid-part-040" partTypeSid="PT_IFC_EP" defXid="xid-ep-004" sortOrder="1" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ifc-004" typeSid="IFC" name="VehicleStateInterface" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Interface contract for 'VehicleStateInterface'.</Plain>
+      </Description>
+      <Parts>
+        <Part xid="xid-part-041" partTypeSid="PT_IFC_EP" defXid="xid-ep-005" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ep-001" typeSid="EP" name="TorqueRequestEndpointA" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Service endpoint binding for 'TorqueRequestEndpointA'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_IP_SUBNET" value="192.168.10.0/24" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-042" partTypeSid="PT_EP_VLAN" defXid="xid-vlan-001" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ep-002" typeSid="EP" name="BrakeRequestEndpointA" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Service endpoint binding for 'BrakeRequestEndpointA'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_IP_SUBNET" value="192.168.20.0/24" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-043" partTypeSid="PT_EP_VLAN" defXid="xid-vlan-002" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ep-003" typeSid="EP" name="SteeringAngleEndpointA" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Service endpoint binding for 'SteeringAngleEndpointA'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_IP_SUBNET" value="192.168.20.0/24" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-044" partTypeSid="PT_EP_VLAN" defXid="xid-vlan-002" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ep-004" typeSid="EP" name="SteeringAngleEndpointB" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Binary encoding="base64">U1lOVEgtUlZGAWVwLTAwNACtfLme8vBcMoQOmsJfbIM=</Binary>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_IP_SUBNET" value="192.168.30.0/24" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-045" partTypeSid="PT_EP_VLAN" defXid="xid-vlan-002" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ep-005" typeSid="EP" name="VehicleStateEndpointA" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Service endpoint binding for 'VehicleStateEndpointA'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_IP_SUBNET" value="192.168.30.0/24" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-046" partTypeSid="PT_EP_VLAN" defXid="xid-vlan-003" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-vlan-001" typeSid="VLAN" name="Powertrain VLAN" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Virtual LAN segment 'Powertrain VLAN'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_VLAN_ID" value="10" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-047" partTypeSid="PT_VLAN_CTRL" defXid="xid-ctrl-001" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-vlan-002" typeSid="VLAN" name="Chassis VLAN" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Virtual LAN segment 'Chassis VLAN'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_VLAN_ID" value="20" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-048" partTypeSid="PT_VLAN_CTRL" defXid="xid-ctrl-002" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-vlan-003" typeSid="VLAN" name="Body VLAN" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Virtual LAN segment 'Body VLAN'.</Plain>
+      </Description>
+      <Attributes>
+        <Attribute sid="AT_VLAN_ID" value="30" />
+      </Attributes>
+      <Parts>
+        <Part xid="xid-part-049" partTypeSid="PT_VLAN_CTRL" defXid="xid-ctrl-003" sortOrder="0" />
+      </Parts>
+    </Item>
+    <Item xid="xid-ctrl-001" typeSid="CTRL" name="Powertrain Network Gateway" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Network controller hosting 'Powertrain Network Gateway'.</Plain>
+      </Description>
+    </Item>
+    <Item xid="xid-ctrl-002" typeSid="CTRL" name="Chassis Network Gateway" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Network controller hosting 'Chassis Network Gateway'.</Plain>
+      </Description>
+    </Item>
+    <Item xid="xid-ctrl-003" typeSid="CTRL" name="Body Network Gateway" version="1" versionNum="1" status="Released" isLatest="true" library="lib-soa">
+      <Description>
+        <Plain>Network controller hosting 'Body Network Gateway'.</Plain>
+      </Description>
+    </Item>
+  </Items>
+</ModelExchange>

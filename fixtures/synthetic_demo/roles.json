@@ -1,0 +1,56 @@
+{
+  "profile": "synthetic_demo",
+  "description": "Role mapping profile for the fully synthetic demo workspace.",
+  "roles": [
+    {
+      "logical_role": "HARA_Event",
+      "target_sid": "HARA",
+      "description": "Hazardous event item type."
+    },
+    {
+      "logical_role": "SafetyGoal",
+      "target_sid": "SG",
+      "description": "Safety goal item type."
+    },
+    {
+      "logical_role": "FunctionalSafetyConcept",
+      "target_sid": "FSC",
+      "description": "Functional safety concept item type."
+    },
+    {
+      "logical_role": "FunctionalSafetyRequirement",
+      "target_sid": "FSR",
+      "description": "Functional safety requirement item type."
+    },
+    {
+      "logical_role": "ECU",
+      "target_sid": "ECU",
+      "description": "Electronic control unit item type."
+    },
+    {
+      "logical_role": "SOA_Service",
+      "target_sid": "SVC",
+      "description": "SOA service item type."
+    },
+    {
+      "logical_role": "SOA_Interface",
+      "target_sid": "IFC",
+      "description": "SOA interface item type."
+    },
+    {
+      "logical_role": "SOA_Endpoint",
+      "target_sid": "EP",
+      "description": "SOA endpoint item type."
+    },
+    {
+      "logical_role": "VLAN",
+      "target_sid": "VLAN",
+      "description": "VLAN item type."
+    },
+    {
+      "logical_role": "Controller",
+      "target_sid": "CTRL",
+      "description": "Network controller item type."
+    }
+  ]
+}

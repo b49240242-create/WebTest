@@ -2,9 +2,15 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 from fastapi.testclient import TestClient
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+SYNTHETIC_DEMO_SCRIPT = REPO_ROOT / "fixtures" / "synthetic_demo" / "generate_synthetic_demo.py"
 
 
 @pytest.fixture()
@@ -24,3 +30,17 @@ def client(tmp_path, monkeypatch) -> Iterator[TestClient]:
         yield test_client
 
     get_settings.cache_clear()
+
+
+@pytest.fixture(scope="session")
+def synthetic_demo_dir(tmp_path_factory) -> Path:
+    """运行 TASK-005 夹具生成脚本，供后续导入器/追溯/检查测试直接引用。"""
+    out_dir = tmp_path_factory.mktemp("synthetic_demo")
+    result = subprocess.run(
+        [sys.executable, str(SYNTHETIC_DEMO_SCRIPT), "--out-dir", str(out_dir)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, f"synthetic demo generator failed: {result.stdout}\n{result.stderr}"
+    return out_dir
