@@ -1,1 +1,37 @@
-# WebTest
+# Web-SWR
+
+> 面向汽车电子与功能安全 / AUTOSAR 工程场景的网页版 SystemWeaver（SWR）协同建模与分析平台。
+> 设计文档：`docs/architecture.md`；协作规范：`docs/conventions.md`；任务清单：`tasks/tasks.md`。
+
+## 仓库定位
+
+| 层 | 目录 | 说明 |
+| --- | --- | --- |
+| 文档与契约 | `docs/` | 架构设计、协作规范 |
+| 任务与状态 | `tasks/` | `tasks.md` 任务拆解，`STATUS.md` 任务状态看板 |
+| 后端 API | `apps/api/` | Python 3.12 + FastAPI + SQLAlchemy 2.0 + Alembic |
+| 前端 Web | `apps/web/` | React 19 + TypeScript + Vite + Tailwind CSS |
+| 合成夹具 | `fixtures/synthetic_demo/` | 完全脱敏的合成演示数据（可安全提交） |
+
+## 当前进度
+
+- [x] TASK-001 Monorepo 骨架、`.gitignore` 与 Docker Compose
+- [ ] TASK-002 后端 FastAPI 基础框架、配置与健康检查
+- [ ] TASK-003 前端 Vite + React + TS + OpenAPI 类型链路
+- 其余任务见 `tasks/STATUS.md`
+
+## 本地启动（依赖 Docker Compose）
+
+```bash
+cp .env.example .env
+docker compose config        # 校验编排文件
+docker compose up -d         # 启动 PostgreSQL 16 + api + web
+```
+
+- 数据库：`localhost:5432`（默认 `webswr / webswr`，见 `.env.example`）
+- 后端 API：`http://localhost:8000`（TASK-002 完成后提供 `/api/v1/health`）
+- 前端：`http://localhost:5173`（TASK-003 完成后提供页面）
+
+## 安全红线
+
+本仓库为 **Private**，但仍只允许存放源码、脱敏测试夹具与文档。严禁提交真实业务 `.sqlite` 快照、`swHelp*.xml` 导出包、`.env`、任何凭据或未脱敏的客户数据（详见 `docs/conventions.md` §4）。

@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Web-SWR .gitignore
+# 规则来源：docs/conventions.md §5；任何敏感数据（真实 .sqlite / swHelp.xml / .env）都不得入库
+# ---------------------------------------------------------------------------
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / Web
+node_modules/
+dist/
+.vite/
+*.local
+
+# Env & Secrets
+.env
+.env.*
+!.env.example
+
+# Sensitive / Local Data
+data/
+uploads/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+swHelp*.xml
+*.XGRD.xml
+*.XGRP.xml
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
