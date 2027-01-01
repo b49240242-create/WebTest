@@ -1,17 +1,55 @@
-"""Workspace 与快照导入接口：SQLite（TASK-006）与 ModelExchange XML（TASK-007）。"""
+"""Workspace 与快照导入接口：SQLite（TASK-006）、XML（TASK-007）与 Workspace 管理（TASK-008）。"""
 from __future__ import annotations
 
 import json
 import logging
+import shutil
 import uuid
 from pathlib import Path
+from uuid import UUID
 
-from fastapi import APIRouter, File, Form, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from sqlalchemy import delete, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1.meta import get_workspace_or_404
 from app.core.config import Settings, get_settings
+from app.core.db import get_db_session
 from app.core.exceptions import AppError
+from app.models import (
+    AuditLog,
+    ConsistencyFinding,
+    ConsistencyRun,
+    DescFormat,
+    Group,
+    GroupMember,
+    ImportJob,
+    Issue,
+    IssueRef,
+    Item,
+    Library,
+    LibraryAcl,
+    MetaAttributeType,
+    MetaItemType,
+    MetaObjType,
+    MetaPartType,
+    MetaTypeAttribute,
+    Part,
+    RoleMapping,
+    SourceType,
+    ViewConfig,
+    Workspace,
+)
 from app.schemas.imports import ImportSummary, XmlImportSummary
+from app.schemas.meta import DescFormatCounts, TypeCount
+from app.schemas.workspaces import (
+    WorkspaceCounts,
+    WorkspaceDeleteResponse,
+    WorkspaceDetail,
+    WorkspaceListResponse,
+    WorkspaceSummary,
+)
 from app.services.importer.sqlite_importer import (
     ALLOWED_EXTENSIONS,
     SnapshotImportError,
@@ -197,3 +235,322 @@ async def import_xml(
 
     response.status_code = 200 if summary.get("idempotent") else 201
     return XmlImportSummary.model_validate(summary)
+
+
+# --------------------------------------------------------------------------- #
+# Workspace 管理（TASK-008）：列表 / 详情 / 删除
+# --------------------------------------------------------------------------- #
+
+_COUNT_MODELS: tuple[tuple[str, type], ...] = (
+    ("items", Item),
+    ("parts", Part),
+    ("libraries", Library),
+    ("item_types", MetaItemType),
+    ("part_types", MetaPartType),
+    ("attribute_types", MetaAttributeType),
+    ("role_mappings", RoleMapping),
+    ("import_jobs", ImportJob),
+)
+
+_WS_404 = {404: {"description": "workspace 不存在（workspace_not_found）"}}
+
+
+def _empty_counts() -> WorkspaceCounts:
+    return WorkspaceCounts(**{key: 0 for key, _ in _COUNT_MODELS})
+
+
+async def _load_counts(
+    session: AsyncSession, workspace_ids: list[UUID]
+) -> dict[UUID, WorkspaceCounts]:
+    """按 workspace 分组统计各表对象数（一次查询一张表）。"""
+    if not workspace_ids:
+        return {}
+    raw: dict[UUID, dict[str, int]] = {
+        wid: {key: 0 for key, _ in _COUNT_MODELS} for wid in workspace_ids
+    }
+    for key, model in _COUNT_MODELS:
+        rows = (
+            await session.execute(
+                select(model.workspace_id, func.count())
+                .where(model.workspace_id.in_(workspace_ids))
+                .group_by(model.workspace_id)
+            )
+        ).all()
+        for wid, count in rows:
+            if wid in raw:
+                raw[wid][key] = int(count)
+    return {wid: WorkspaceCounts(**values) for wid, values in raw.items()}
+
+
+def _to_summary(workspace: Workspace, counts: WorkspaceCounts) -> WorkspaceSummary:
+    return WorkspaceSummary(
+        id=workspace.id,
+        name=workspace.name,
+        source_type=workspace.source_type.value
+        if hasattr(workspace.source_type, "value")
+        else str(workspace.source_type),
+        schema_version=workspace.schema_version,
+        created_at=workspace.created_at,
+        counts=counts,
+    )
+
+
+async def _load_distributions(
+    session: AsyncSession, workspace_id: UUID
+) -> tuple[list[TypeCount], list[TypeCount], DescFormatCounts]:
+    """按 ItemType / PartType 分组计数（含 0 项）与描述格式分布。"""
+    item_types = list(
+        (
+            await session.scalars(
+                select(MetaItemType)
+                .where(MetaItemType.workspace_id == workspace_id)
+                .order_by(MetaItemType.sid)
+            )
+        ).all()
+    )
+    part_types = list(
+        (
+            await session.scalars(
+                select(MetaPartType)
+                .where(MetaPartType.workspace_id == workspace_id)
+                .order_by(MetaPartType.sid)
+            )
+        ).all()
+    )
+    item_counts = {
+        sid: int(count)
+        for sid, count in (
+            await session.execute(
+                select(Item.item_type_sid, func.count())
+                .where(Item.workspace_id == workspace_id)
+                .group_by(Item.item_type_sid)
+            )
+        ).all()
+    }
+    part_counts = {
+        sid: int(count)
+        for sid, count in (
+            await session.execute(
+                select(Part.part_type_sid, func.count())
+                .where(Part.workspace_id == workspace_id)
+                .group_by(Part.part_type_sid)
+            )
+        ).all()
+    }
+    desc_counts = {member.value: 0 for member in DescFormat}
+    for key, count in (
+        await session.execute(
+            select(Item.desc_format, func.count())
+            .where(Item.workspace_id == workspace_id)
+            .group_by(Item.desc_format)
+        )
+    ).all():
+        desc_counts[key.value if hasattr(key, "value") else str(key)] = int(count)
+
+    items_by_type = sorted(
+        (
+            TypeCount(sid=it.sid, name=it.name, count=item_counts.get(it.sid, 0))
+            for it in item_types
+        ),
+        key=lambda x: (-x.count, x.sid),
+    )
+    parts_by_type = sorted(
+        (
+            TypeCount(sid=pt.sid, name=pt.name, count=part_counts.get(pt.sid, 0))
+            for pt in part_types
+        ),
+        key=lambda x: (-x.count, x.sid),
+    )
+    return items_by_type, parts_by_type, DescFormatCounts(**desc_counts)
+
+
+async def _delete_workspace_rows(session: AsyncSession, workspace_id: UUID) -> dict[str, int]:
+    """显式按依赖顺序删除 workspace 的全部关联行（不依赖 SQLite 是否开启外键级联）。"""
+    deleted: dict[str, int] = {}
+
+    async def _delete_rows(label: str, stmt) -> None:
+        result = await session.execute(stmt)
+        deleted[label] = int(result.rowcount) if result.rowcount and result.rowcount > 0 else 0
+
+    item_ids = select(Item.id).where(Item.workspace_id == workspace_id)
+    part_ids = select(Part.id).where(Part.workspace_id == workspace_id)
+    issue_ids = select(Issue.id).where(Issue.workspace_id == workspace_id)
+    library_ids = select(Library.id).where(Library.workspace_id == workspace_id)
+    group_ids = select(Group.id).where(Group.workspace_id == workspace_id)
+    run_ids = select(ConsistencyRun.id).where(ConsistencyRun.workspace_id == workspace_id)
+
+    await _delete_rows(
+        "consistency_findings",
+        delete(ConsistencyFinding).where(ConsistencyFinding.run_id.in_(run_ids)),
+    )
+    await _delete_rows(
+        "consistency_runs",
+        delete(ConsistencyRun).where(ConsistencyRun.workspace_id == workspace_id),
+    )
+    await _delete_rows(
+        "issue_refs",
+        delete(IssueRef).where(
+            IssueRef.issue_id.in_(issue_ids)
+            | IssueRef.item_id.in_(item_ids)
+            | IssueRef.part_id.in_(part_ids)
+        ),
+    )
+    await _delete_rows("issues", delete(Issue).where(Issue.workspace_id == workspace_id))
+    await _delete_rows(
+        "view_configs", delete(ViewConfig).where(ViewConfig.workspace_id == workspace_id)
+    )
+    await _delete_rows(
+        "audit_logs", delete(AuditLog).where(AuditLog.workspace_id == workspace_id)
+    )
+    await _delete_rows(
+        "library_acls",
+        delete(LibraryAcl).where(LibraryAcl.library_id.in_(library_ids)),
+    )
+    await _delete_rows(
+        "group_members",
+        delete(GroupMember).where(GroupMember.group_id.in_(group_ids)),
+    )
+    await _delete_rows("groups", delete(Group).where(Group.workspace_id == workspace_id))
+    await _delete_rows(
+        "import_jobs", delete(ImportJob).where(ImportJob.workspace_id == workspace_id)
+    )
+    await _delete_rows("parts", delete(Part).where(Part.workspace_id == workspace_id))
+    await _delete_rows("items", delete(Item).where(Item.workspace_id == workspace_id))
+    await _delete_rows(
+        "libraries", delete(Library).where(Library.workspace_id == workspace_id)
+    )
+    await _delete_rows(
+        "role_mappings", delete(RoleMapping).where(RoleMapping.workspace_id == workspace_id)
+    )
+    await _delete_rows(
+        "meta_type_attributes",
+        delete(MetaTypeAttribute).where(MetaTypeAttribute.workspace_id == workspace_id),
+    )
+    await _delete_rows(
+        "meta_part_types",
+        delete(MetaPartType).where(MetaPartType.workspace_id == workspace_id),
+    )
+    await _delete_rows(
+        "meta_item_types",
+        delete(MetaItemType).where(MetaItemType.workspace_id == workspace_id),
+    )
+    await _delete_rows(
+        "meta_attribute_types",
+        delete(MetaAttributeType).where(MetaAttributeType.workspace_id == workspace_id),
+    )
+    await _delete_rows(
+        "meta_obj_types", delete(MetaObjType).where(MetaObjType.workspace_id == workspace_id)
+    )
+    await _delete_rows(
+        "workspaces", delete(Workspace).where(Workspace.id == workspace_id)
+    )
+    return deleted
+
+
+def _remove_rvf_store(workspace_id: UUID) -> int:
+    """清理 data/rvf/<workspace_id>/ 下的 RVF 落盘文件，返回删除文件数。"""
+    rvf_root = Path(get_settings().data_dir) / "rvf"
+    target = rvf_root / str(workspace_id)
+    if not target.is_dir():
+        return 0
+    root_resolved = rvf_root.resolve()
+    target_resolved = target.resolve()
+    if target_resolved == root_resolved or not target_resolved.is_relative_to(root_resolved):
+        return 0
+    removed = sum(1 for path in target_resolved.rglob("*") if path.is_file())
+    shutil.rmtree(target_resolved)
+    return removed
+
+
+@router.get(
+    "",
+    response_model=WorkspaceListResponse,
+    summary="列出 Workspace",
+    description="返回 workspace 列表及各表对象计数，支持按来源类型过滤与 limit/offset 分页。",
+)
+async def list_workspaces(
+    limit: int = Query(default=50, ge=1, le=200, description="每页条数"),
+    offset: int = Query(default=0, ge=0, description="起始偏移"),
+    source_type: SourceType | None = Query(default=None, description="按来源类型过滤"),
+    session: AsyncSession = Depends(get_db_session),
+) -> WorkspaceListResponse:
+    filters = []
+    if source_type is not None:
+        filters.append(Workspace.source_type == source_type)
+    total = int(
+        await session.scalar(select(func.count()).select_from(Workspace).where(*filters)) or 0
+    )
+    workspaces = list(
+        (
+            await session.scalars(
+                select(Workspace)
+                .where(*filters)
+                .order_by(Workspace.created_at.desc(), Workspace.name.asc(), Workspace.id.asc())
+                .limit(limit)
+                .offset(offset)
+            )
+        ).all()
+    )
+    counts = await _load_counts(session, [ws.id for ws in workspaces])
+    return WorkspaceListResponse(
+        items=[_to_summary(ws, counts.get(ws.id, _empty_counts())) for ws in workspaces],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get(
+    "/{workspace_id}",
+    response_model=WorkspaceDetail,
+    summary="Workspace 详情",
+    description="返回单个 workspace 的导入元数据、对象计数、类型分布与描述格式分布。",
+    responses=_WS_404,
+)
+async def get_workspace(
+    workspace_id: UUID, session: AsyncSession = Depends(get_db_session)
+) -> WorkspaceDetail:
+    workspace = await get_workspace_or_404(session, workspace_id)
+    counts = (await _load_counts(session, [workspace.id])).get(workspace.id, _empty_counts())
+    items_by_type, parts_by_type, desc_format_counts = await _load_distributions(
+        session, workspace.id
+    )
+    summary = _to_summary(workspace, counts)
+    metadata = workspace.metadata_json if isinstance(workspace.metadata_json, dict) else {}
+    return WorkspaceDetail(
+        **summary.model_dump(),
+        metadata_json=metadata,
+        items_by_type=items_by_type,
+        parts_by_type=parts_by_type,
+        desc_format_counts=desc_format_counts,
+    )
+
+
+@router.delete(
+    "/{workspace_id}",
+    response_model=WorkspaceDeleteResponse,
+    summary="删除 Workspace 及其全部数据",
+    description=(
+        "按依赖顺序删除该 workspace 的实例数据、元模型、角色映射、导入任务与治理数据"
+        "（不影响其他 workspace，也不影响 workspace_id 为空的失败导入记录），"
+        "并清理 `DATA_DIR/rvf/<workspace_id>/` 下的 RVF 落盘文件。"
+    ),
+    responses=_WS_404,
+)
+async def delete_workspace(
+    workspace_id: UUID, session: AsyncSession = Depends(get_db_session)
+) -> WorkspaceDeleteResponse:
+    await get_workspace_or_404(session, workspace_id)
+    try:
+        deleted_rows = await _delete_workspace_rows(session, workspace_id)
+        await session.commit()
+    except Exception:
+        await session.rollback()
+        raise
+    rvf_files_removed = _remove_rvf_store(workspace_id)
+    return WorkspaceDeleteResponse(
+        workspace_id=workspace_id,
+        deleted=True,
+        deleted_rows=deleted_rows,
+        rvf_files_removed=rvf_files_removed,
+    )

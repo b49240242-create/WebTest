@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 from sqlalchemy import text
@@ -83,3 +84,10 @@ async def check_database() -> bool:
     except Exception as exc:  # noqa: BLE001 - 健康检查需要吞掉所有连接异常
         logger.warning("database health check failed: %s", exc)
         return False
+
+
+async def get_db_session() -> AsyncIterator[AsyncSession]:
+    """FastAPI 依赖：每个请求一个 AsyncSession，请求结束自动关闭（TASK-008）。"""
+    factory = get_session_factory()
+    async with factory() as session:
+        yield session

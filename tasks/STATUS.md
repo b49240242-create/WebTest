@@ -13,8 +13,8 @@
 | TASK-004 | 核心数据库 Schema 与 Alembic 初始迁移 | TASK-002 | `feat/task-004-schema` | Done | PR #4，squash 合并 main `f0a4079`（含 `sort_order` 默认值修复） |
 | TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | `feat/task-005-synthetic-fixtures` | Done | PR #5，squash 合并 main `ab617be` |
 | TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | `feat/task-006-sqlite-importer` | Done | PR #6，squash 合并 main `af45058` |
-| TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | `feat/task-007-xml-importer` | Review | lxml iterparse 流式解析；48 Item/49 Part、2 条 RVF 精确告警；分块进度、前向引用回填、失败清理；pytest 36 passed |
-| TASK-008 | Workspace / 元模型 / 角色映射 API | TASK-004 | - | Todo | |
+| TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | `feat/task-007-xml-importer` | Done | PR #7，squash 合并 main `d4c5ba0` |
+| TASK-008 | Workspace / 元模型 / 角色映射 API | TASK-004 | `feat/task-008-meta-workspace-api` | Review | Workspace 列表/详情/删除 + 元模型 summary/dictionary/类型字典 + 角色映射 GET/PUT/JSON 上传；pytest 43 passed |
 | TASK-009 | Item / 树懒加载 / 反向引用 / 模糊搜索 API | TASK-004, 008 | - | Todo | |
 | TASK-010 | 多跳追溯与路径查询引擎（递归 CTE + 防环） | TASK-009 | - | Todo | |
 | TASK-011 | 一致性检查引擎与预置规则包 | TASK-008, 009 | - | Todo | |
@@ -227,7 +227,7 @@ cd apps/api
 
 - PR #6 已 Squash and merge 至 `main`（`af45058`），分支已删除。
 
-### TASK-007 → Review
+### TASK-007 → Done
 
 **完成了什么**
 
@@ -275,4 +275,58 @@ cd apps/api
 # 手工验证（先启动后端并确保已 alembic upgrade head）：
 # curl -F "file=@../../fixtures/synthetic_demo/model_exchange_demo.xml" \\
 #      http://127.0.0.1:8000/api/v1/workspaces/import/xml
+```
+
+**合并记录**
+
+- PR #7 已 Squash and merge 至 `main`（`d4c5ba0`），分支已删除。
+- 附：按 PR #7 复审的两条非阻塞建议做了硬化（随 TASK-008 PR 提交）：`_safe_filename_component()` 在发生字符替换时也追加原值短哈希（防 `a/b` 与 `a_b` 撞名），并在 RVF 落盘前用 `resolve()` + `parent == base_dir` 做路径纵深防御；新增 `test_rvf_filename_component_collision_defense`（XML 导入测试 10 passed）。
+
+### TASK-008 → Review
+
+**完成了什么**
+
+- `apps/api/app/api/v1/workspaces.py`（新增 3 个端点）：
+  - `GET /api/v1/workspaces`：`limit`（1..200，默认 50）/`offset`/`source_type` 过滤；返回 `{items, total, limit, offset}`；每项含 `id/name/source_type/schema_version/created_at/counts`（items/parts/libraries/item_types/part_types/attribute_types/role_mappings/import_jobs 计数）。
+  - `GET /api/v1/workspaces/{id}`：在列表项基础上增加 `metadata_json`（导入保留的 ExportConfig/ExportDate/modelExchange 等原始元数据）、`items_by_type` / `parts_by_type`（含 0 项，按 count 降序、sid 升序）、`desc_format_counts`（none/plain/html/rvf_binary）。
+  - `DELETE /api/v1/workspaces/{id}`：显式按依赖顺序删除 20 张表（governance → auth 关联 → import_jobs → parts/items/libraries → meta_* → workspaces），不依赖 SQLite 是否开启外键级联；返回各表 `deleted_rows`；提交后安全清理 `DATA_DIR/rvf/<workspace_id>/`（`resolve()` + `is_relative_to` 防穿越）并返回 `rvf_files_removed`；不影响其他 workspace 与全局失败任务（`workspace_id IS NULL`）。
+- `apps/api/app/api/v1/meta.py`（新增）：
+  - `GET /workspaces/{wid}/meta/summary`：`meta_counts`（obj/item/part/attribute types、type_attributes、role_mappings）、`data_counts`（libraries/items/parts）、`desc_format_counts`、`items_by_type`、`parts_by_type`。
+  - `GET /workspaces/{wid}/meta/dictionary`：一次返回 `item_types`（含绑定属性与枚举值）、`part_types`、`attribute_types`、`obj_types`、`role_mappings`、`enums`，前端零硬编码 SID 即可渲染树/表单/筛选器。
+  - `GET /workspaces/{wid}/meta/item-types`、`/part-types`、`/attribute-types`、`/obj-types`、`/enums`（均返回 `{items,total}` 或枚举对象），以及全局 `GET /api/v1/meta/enums`。
+  - `GET /workspaces/{wid}/meta/role-mappings`：返回 `{profile, description, roles[], warnings[]}`；每条角色解析 `target_exists/target_kind(item_type|part_type|obj_type)/target_name`。`profile/description` 存于 `workspaces.metadata_json.roleMappingProfile`（不覆盖导入元数据）。
+  - `PUT /workspaces/{wid}/meta/role-mappings`：请求体与 `roles.json` 同构（`{profile?, description?, roles:[{logical_role,target_sid,description?}]}`），全量替换；校验 `logical_role` 非空/不重复（400 `duplicate_logical_role`）、`target_sid` 必须存在于当前 workspace 的 ItemType/PartType/ObjType（400 `unknown_target_sid`，details 列出 unknown）；事务失败不破坏原映射。
+  - `POST /workspaces/{wid}/meta/role-mappings/import`：multipart 上传 `.json`（≤2MB，支持 UTF-8 BOM）；非法扩展名 400 `invalid_file_extension`、空/非 UTF-8/非法 JSON/非对象根 400 `invalid_role_mapping_json`、字段校验失败 400 `invalid_role_mapping_payload`、超限 413 `payload_too_large`；校验规则与 PUT 一致。
+- `apps/api/app/core/db.py`：新增 `get_db_session()` FastAPI 依赖（每请求一个 AsyncSession）。
+- `apps/api/app/schemas/meta.py`、`apps/api/app/schemas/workspaces.py`：全部响应/请求模型（`extra="forbid"`）。
+- `apps/api/app/api/v1/router.py`：注册 `meta.global_router`、`meta.router`。
+- 附：`sw_xml_importer.py` 两条 PR #7 复审建议硬化（见 TASK-007 合并记录）。
+- 测试 `apps/api/tests/test_meta_workspace_api.py`（6 例）：列表/过滤/分页/详情/幂等/404；summary 与四类类型字典（ASIL 枚举值、默认值归一、绑定与 part 属性）；dictionary 与各独立端点一致性 + XML 导入 workspace（无 TypeAttributes/RoleMappings）字典仍完整；角色映射 GET/PUT/全量替换/重复与未知 SID/422 校验/失败不破坏数据/清空；roles.json 上传与 10 类非法输入；删除 workspace（含 issue/view/consistency/audit/acl/group 等治理行、RVF 落盘、全局失败任务与另一 workspace 均不受影响）；`test_xml_importer.py` 新增 1 例 → 10 例。
+
+**接口语义约定**
+
+- 所有元模型/角色映射端点均为 workspace 维度（路径带 `{workspace_id}`）；不存在的 workspace 统一返回 404 `workspace_not_found`（详情 `{workspace_id}`），非法 UUID 返回 422。
+- `default_value`/`enum_values` 读取时会把历史导入中重复 JSON 编码的字符串标量还原（如 `"\"QM\""` → `"QM"`）。
+- 属性绑定的 `sort_order` 升序；类型列表按 `sid` 升序；分布统计按 `count` 降序、`sid` 升序。
+- 角色映射 `target_kind` 优先级：`item_type` > `part_type` > `obj_type`。
+
+**未覆盖 / 边界**
+
+- 未做认证/授权（TASK-018）、未提供 workspace 重命名（PATCH）与 import_jobs 列表/SSE 端点（TASK-013）。
+- 未更新前端 `apps/web/src/api/schema.d.ts`（TASK-013 联调时用 `npm run gen:api` 重生成）。
+- `role-mappings[].description` 在 PUT/import 中若传空串会原样存为空串（查询端按原值返回）。
+- 未在真实 PostgreSQL 上执行（本机无 PG）；查询与删除全部经 SQLAlchemy Core/ORM。
+
+**如何验证**
+
+```bash
+cd apps/api
+.venv/Scripts/python -m pytest tests/test_meta_workspace_api.py -q   # 6 passed
+.venv/Scripts/python -m pytest tests/test_xml_importer.py -q         # 10 passed
+.venv/Scripts/python -m pytest -q -o addopts=""                      # 43 passed
+# 手工验证（先启动后端并导入夹具）：
+# curl http://127.0.0.1:8000/api/v1/workspaces
+# curl http://127.0.0.1:8000/api/v1/workspaces/<wid>/meta/dictionary
+# curl -X PUT -H "Content-Type: application/json" -d @../../fixtures/synthetic_demo/roles.json \
+#      http://127.0.0.1:8000/api/v1/workspaces/<wid>/meta/role-mappings
 ```
