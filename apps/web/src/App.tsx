@@ -12,6 +12,9 @@ import { OverviewPage } from "@/pages/Overview";
 const TraceGraphPage = lazy(() =>
   import("@/pages/TraceGraph").then((module) => ({ default: module.TraceGraphPage })),
 );
+const TopologyViewPage = lazy(() =>
+  import("@/pages/TopologyView").then((module) => ({ default: module.TopologyViewPage })),
+);
 
 function App() {
   return (
@@ -27,6 +30,14 @@ function App() {
               element={
                 <Suspense fallback={<Loading label="加载图谱引擎…" className="h-full" />}>
                   <TraceGraphPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/topology"
+              element={
+                <Suspense fallback={<Loading label="加载拓扑视图…" className="h-full" />}>
+                  <TopologyViewPage />
                 </Suspense>
               }
             />
