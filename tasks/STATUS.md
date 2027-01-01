@@ -24,7 +24,7 @@
 | TASK-015 | Configurable Grid 矩阵视图与 Excel 导出 | TASK-009, 012 | - | Todo | |
 | TASK-016 | 端到端追溯图谱画布（React Flow + ELKjs） | TASK-010, 012 | `feat/task-016-trace-graph` | Review | React Flow v13 + ELK Layered 分层布局；类型色标/PartType 过滤/点击高亮上下游/缩放+小地图/Inspector 联动/截断提示条；npm build 通过 |
 | TASK-017 | SOA 与网络拓扑全链路视图 + 联动定位 | TASK-010, 014, 016 | `feat/task-017-topology-soa` | Review | 角色驱动 Topology & SOA 双视角（复用 GraphCanvas）；未配置角色引导面板；Checks 发现项一键跳转高亮；无写死 SID；npm build 通过 |
-| TASK-018 | 认证/Library ACL、版本化编辑发布与审计日志 | TASK-009, 014 | - | Todo | |
+| TASK-018 | 认证/Library ACL、版本化编辑发布与审计日志 | TASK-009, 014 | `feat/task-018-auth-acl-versioning` | Review | JWT 认证 + Library ACL + 草稿/编辑/Release 冻结（409 next_action）/新版本 + audit_logs JSON Diff + 前端登录/编辑/历史 Diff 抽屉；pytest 64 passed；npm build 通过 |
 
 ## 交接记录
 
@@ -465,3 +465,43 @@ cd apps/web && npm run build      # tsc 严格 + vite 通过（TopologyView 独�
 - 拓扑视角每类型最多加载 200 个对象、视图总计 250 个（超出有告警）；超大数据量场景需要后端子图接口优化。
 - 网络视角因 demo 角色映射缺 `Connector`，需点「仅查看已配置阶段」或补映射后才能看图。
 - 分支基于 `feat/task-016-trace-graph`（需要 GraphCanvas 等图谱组件），PR 目标分支为 TASK-016 分支。
+
+### TASK-018 → Review
+
+**完成了什么**
+
+- 后端 `core/security.py`：PBKDF2-SHA256 口令哈希（标准库）+ HS256 JWT 签发/校验（hmac，无新增依赖）+ `get_current_user` 依赖（Bearer 头；SSE 场景兼容 `?access_token=`）+ 401 统一错误（`not_authenticated` / `invalid_token` / `user_inactive`）。
+- 路由保护：`api/v1/router.py` 除 `/health` 与 `/auth/*` 外全部挂 `Depends(get_current_user)`。
+- `api/v1/auth.py`：`POST /auth/login`（**库中无任何用户时首次登录用 `admin/admin123` 自动引导创建管理员**，账号来自 settings `bootstrap_admin_*`）、`GET /auth/me`、`POST /auth/users`（管理员）、`GET /auth/users`（管理员）。
+- `api/v1/acls.py`：`GET/PUT /workspaces/{wid}/libraries/{lid}/acls`、`DELETE .../acls/{acl_id}`；仅全局管理员或 Library admin 可管理；PUT 按 (library, principal) upsert；写 audit `grant_acl` / `revoke_acl`。
+- `services/versioning.py`：权限层级 read<write<release<admin（admin 绕过；用户直授 + 用户组继承）；无 Library 归属对象登录即可写；**已发布冻结对象写操作一律 409 `item_frozen` + `details.next_action="create_new_version"`**；`update_item`/`release_item`/`create_new_version`/`create_draft_item`/`create_edge`/`update_edge`/`delete_edge` 全部写 `audit_logs`（before/after 快照，前端据此做 JSON Diff）；属性浅合并（`null` 值删除键）；新版本 `version_num+1`、`is_latest` 切换、派生唯一 `external_xid`（原 ID-vN）。
+- `api/v1/editing.py`：`POST /items`（草稿）、`PATCH /items/{id}`、`POST /items/{id}/release`、`POST /items/{id}/new-version`、`GET /items/{id}/history`（版本列表 + 审计）、`POST /parts`、`PATCH /parts/{id}`、`DELETE /parts/{id}`、`GET /audit-logs`（按对象过滤）。
+- 前端：
+  - 登录态：`api/authToken.ts` + `stores/authStore.ts`；`api.ts` 所有请求自动带 `Authorization: Bearer`，401 自动清态跳 `#/login`；导入上传/SSE `?access_token=` 同步鉴权；`pages/Login.tsx`（默认提示 admin/admin123）；`App.tsx` 增加 `/login` 与 `RequireAuth` 守卫；TopBar 显示当前用户 + 退出。
+  - `components/ItemEditDrawer.tsx`：按类型绑定定义动态渲染属性表单（enum 下拉 / bool / int/float 校验 / 文本）；保存走 PATCH；**命中 409 时展示「无法原地修改」面板 + 「创建新版本（Create New Version）」按钮**；403 显示无权限提示。
+  - `components/HistoryDrawer.tsx`：版本列表（v 号 / 状态 / latest / 冻结标记）+ 审计日志（动作中文标签、操作者、时间、原因）+ 变更前后 JSON Diff 表（flat 展开 `attributes.*`，红/绿标注）。
+  - `components/ItemDetail.tsx`：头部新增「编辑 / 发布 / 历史」按钮与结果横幅（409 时直接给「创建新版本」按钮）；创建新版本后自动切换到新草稿；`Explorer` 传入 `onSelect` 实现切换。
+- 依赖：无新增第三方包（JWT/口令哈希均用标准库）。`schema.d.ts` 已用新分支后端重新生成。
+
+**验收对照**
+
+- 已发布节点 `PATCH` → **409 Conflict** + `error.code="item_frozen"` + `details.next_action="create_new_version"`：pytest `test_published_item_patch_409_and_new_version` 逐项断言；真实服务冒烟同样返回 409 + next_action ✓。
+- 无 `write` 权限用户 → **403 Forbidden**：`test_acl_forbidden_for_user_without_write`（viewer 无 ACL → 403 details.required=write；editor 授 write 后可改；write 不足以 release → 403 required=release；升级 release 后成功）✓。
+- 边编辑/冻结保护：`test_edge_editing_and_frozen_owner`（草稿 owner 创建/编辑/删除边 → 200/204，owner Release 后改/删 → 409 next_action）✓。
+- 草稿创建与权限：`test_draft_item_creation_and_permissions`（admin 创建 201 / 重复 xid 409 / 无授权用户 403）✓。
+- 鉴权：`test_auth_jwt_flow_and_guard`（无令牌 401、错密码 401、篡改令牌 401、/auth/me）✓；`test_user_management_admin_only`（管理员建用户、重名 409、普通用户建用户 403）✓。
+
+**测试与验证**
+
+```bash
+cd apps/api && .venv/Scripts/python -m pytest    # 64 passed（58 base + 6 新增；本分支不含 PR #10 的 export/views 7 例）
+cd apps/web && npm run build                     # tsc 严格 + vite 通过
+```
+
+**未覆盖 / 边界**
+
+- 默认管理员 `admin/admin123` 仅为本地开发引导（可通过环境变量 `BOOTSTRAP_ADMIN_USERNAME/PASSWORD` 覆盖）；生产需修改 `JWT_SECRET` 并关闭默认口令。
+- ACL 读权限目前未对全部只读端点做行级过滤（读接口要求登录但不按 Library 屏蔽）；写/发布路径已完整执行 Library ACL。
+- 前端未提供 ACL 管理界面（用接口/文档操作）；组 ACL 已在解析逻辑中支持但未提供组管理 UI。
+- 现有测试夹具 `migrated_client` 已自动以 admin 登录；旧断言「users 表计数 == 1」改为按用户名断言 tester 仍在。
+- 分支堆叠关系：`feat/task-018-auth-acl-versioning` 基于 `feat/task-017-topology-soa`（TASK-017）→ `feat/task-016-trace-graph`（TASK-016）→ main；合并顺序建议 #10（015）→ #11（016）→ #12（017）→ #13（018）。

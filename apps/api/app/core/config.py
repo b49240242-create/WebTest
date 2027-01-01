@@ -30,6 +30,14 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
     ]
 
+    # 认证与授权（TASK-018）
+    jwt_secret: str = "change-me-in-local-env"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 720
+    # 首次登录时若库中没有任何用户，自动创建的管理员账号（本地开发引导用）
+    bootstrap_admin_username: str = "admin"
+    bootstrap_admin_password: str = "admin123"
+
     @property
     def async_database_url(self) -> str:
         """返回适用于 SQLAlchemy AsyncEngine 的 URL。"""

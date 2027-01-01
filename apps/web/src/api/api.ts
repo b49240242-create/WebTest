@@ -25,8 +25,23 @@ export type RulePackOut = Schemas["RulePackOut"];
 export type ImportSummary = Schemas["ImportSummary"];
 export type XmlImportSummary = Schemas["XmlImportSummary"];
 export type RoleMappingProfileOut = Schemas["RoleMappingProfileOut"];
+export type AuthUser = {
+  id: string;
+  username: string;
+  display_name?: string | null;
+  email?: string | null;
+  is_admin: boolean;
+  is_active: boolean;
+};
+export type TokenResponse = Schemas["TokenResponse"];
+export type ItemWriteOut = Schemas["ItemWriteOut"];
+export type ItemHistoryOut = Schemas["ItemHistoryOut"];
+export type AuditLogOut = Schemas["AuditLogOut"];
+export type PartWriteOut = Schemas["PartWriteOut"];
 
 import { API_BASE_URL, ApiError } from "@/api/client";
+import { getAccessToken, setAccessToken } from "@/api/authToken";
+import { useAuthStore } from "@/stores/authStore";
 
 export class ApiResponseError extends Error {
   constructor(
@@ -40,16 +55,32 @@ export class ApiResponseError extends Error {
   }
 }
 
+function redirectToLogin(): void {
+  setAccessToken(null);
+  useAuthStore.getState().logout();
+  if (!window.location.hash.startsWith("#/login")) {
+    window.location.hash = "#/login";
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAccessToken();
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
-      headers: { Accept: "application/json", ...(init?.headers ?? {}) },
+      headers: {
+        Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init?.headers ?? {}),
+      },
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError(0, "无法连接后端服务，请确认 API 已启动（默认 http://localhost:8000）。");
+  }
+  if (response.status === 401 && !path.startsWith("/api/v1/auth/login")) {
+    redirectToLogin();
   }
   if (!response.ok) {
     let code = "http_error";
@@ -213,9 +244,11 @@ export async function uploadImport(
   form.append("mode", options.mode ?? "sync");
   let response: Response;
   try {
+    const token = getAccessToken();
     response = await fetch(`${API_BASE_URL}/api/v1/workspaces/import/${kind}`, {
       method: "POST",
       body: form,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       signal,
     });
   } catch (error) {
@@ -252,7 +285,9 @@ export function subscribeImportEvents(
     onFailed?: (status: ImportJobStatus) => void;
   },
 ): () => void {
-  const source = new EventSource(`${API_BASE_URL}/api/v1/import-jobs/${jobId}/events`);
+  const token = getAccessToken();
+  const tokenQuery = token ? `?access_token=${encodeURIComponent(token)}` : "";
+  const source = new EventSource(`${API_BASE_URL}/api/v1/import-jobs/${jobId}/events${tokenQuery}`);
   const parse = (event: MessageEvent): ImportJobStatus | null => {
     try {
       return JSON.parse(event.data as string) as ImportJobStatus;
@@ -295,3 +330,66 @@ const EMPTY_FAILED: ImportJobStatus = {
   started_at: null,
   finished_at: null,
 };
+
+// ---------------------------------------------------------------------------
+// 认证（TASK-018）
+// ---------------------------------------------------------------------------
+
+export function loginApi(username: string, password: string) {
+  return request<TokenResponse>("/api/v1/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export function fetchMe(signal?: AbortSignal) {
+  return request<AuthUser>("/api/v1/auth/me", { signal });
+}
+
+// ---------------------------------------------------------------------------
+// 版本化编辑 / 发布 / 版本历史与审计（TASK-018）
+// ---------------------------------------------------------------------------
+
+export type NextActionDetails = {
+  next_action?: string;
+  item_id?: string;
+  external_xid?: string;
+  version_label?: string;
+  version_num?: number;
+  status?: string;
+  required?: string;
+  granted?: string | null;
+};
+
+export function patchItem(
+  wid: string,
+  itemId: string,
+  body: { name?: string | null; attributes?: Record<string, unknown> | null; reason?: string | null },
+) {
+  return request<ItemWriteOut>(`/api/v1/workspaces/${wid}/items/${itemId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function releaseItem(wid: string, itemId: string, reason?: string) {
+  return request<ItemWriteOut>(`/api/v1/workspaces/${wid}/items/${itemId}/release`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reason: reason ?? null }),
+  });
+}
+
+export function newItemVersion(wid: string, itemId: string, reason?: string) {
+  return request<ItemWriteOut>(`/api/v1/workspaces/${wid}/items/${itemId}/new-version`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reason: reason ?? null }),
+  });
+}
+
+export function fetchItemHistory(wid: string, itemId: string, signal?: AbortSignal) {
+  return request<ItemHistoryOut>(`/api/v1/workspaces/${wid}/items/${itemId}/history`, { signal });
+}

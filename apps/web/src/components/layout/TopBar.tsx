@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, LogOut, Search } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import {
@@ -9,6 +9,7 @@ import {
 } from "@/api/api";
 import { Button } from "@/components/ui/button";
 import { useWorkspaceStore } from "@/stores/appStore";
+import { useAuthStore } from "@/stores/authStore";
 
 const NAV_ITEMS = [
   { to: "/overview", label: "Overview", hint: "概览仪表盘" },
@@ -22,6 +23,8 @@ const NAV_ITEMS = [
 export function TopBar({ onOpenSearch, onOpenImport }: { onOpenSearch: () => void; onOpenImport: () => void }) {
   const location = useLocation();
   const { currentWorkspaceId, setCurrentWorkspace } = useWorkspaceStore();
+  const authUser = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
 
   const { data } = useQuery({
     queryKey: ["workspaces", "topbar"],
@@ -101,6 +104,28 @@ export function TopBar({ onOpenSearch, onOpenImport }: { onOpenSearch: () => voi
       <Button size="sm" className="h-8" onClick={onOpenImport}>
         导入
       </Button>
+
+      {/* 当前用户 + 退出（TASK-018） */}
+      <div className="ml-1 flex items-center gap-1 border-l pl-2">
+        <span className="text-xs text-muted-foreground" title={authUser?.username}>
+          {authUser?.username ?? "未登录"}
+          {authUser?.is_admin && (
+            <span className="ml-1 rounded bg-primary/10 px-1 text-[10px] font-medium text-primary">admin</span>
+          )}
+        </span>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 gap-1 px-2 text-muted-foreground"
+          title="退出登录"
+          onClick={() => {
+            logout();
+            window.location.hash = "#/login";
+          }}
+        >
+          <LogOut className="size-3.5" />
+        </Button>
+      </div>
     </header>
   );
 }

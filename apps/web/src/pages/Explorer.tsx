@@ -55,7 +55,7 @@ export function ExplorerPage() {
       onLeftResize={(width) => setTreeWidth((width / window.innerWidth) * 100)}
       onRightResize={(width) => setInspectorWidth((width / window.innerWidth) * 100)}
       left={<StructureTree selectedItemId={selected?.id ?? null} onSelect={setSelected} />}
-      center={<ItemDetail item={selected} />}
+      center={<ItemDetail item={selected} onSelect={setSelected} />}
       right={<Inspector item={selected} onSelect={setSelected} />}
     />
   );

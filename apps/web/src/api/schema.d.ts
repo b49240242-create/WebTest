@@ -24,6 +24,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 登录并签发访问令牌（JWT） */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 当前登录用户 */
+        get: operations["me_api_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用户列表（管理员） */
+        get: operations["list_users_api_v1_auth_users_get"];
+        put?: never;
+        /** 创建用户（管理员） */
+        post: operations["create_user_api_v1_auth_users_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meta/enums": {
         parameters: {
             query?: never;
@@ -205,7 +257,8 @@ export interface paths {
         /** 全局模糊搜索 / 列表（名称、external_xid 模糊；item_type_sid、status 精确过滤） */
         get: operations["search_items_api_v1_workspaces__workspace_id__items_get"];
         put?: never;
-        post?: never;
+        /** 创建草稿对象 */
+        post: operations["create_item_api_v1_workspaces__workspace_id__items_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -226,7 +279,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** 原地修改名称/属性（已发布冻结 → 409 + next_action=create_new_version） */
+        patch: operations["patch_item_api_v1_workspaces__workspace_id__items__item_id__patch"];
         trace?: never;
     };
     "/api/v1/workspaces/{workspace_id}/items/{item_id}/children": {
@@ -492,10 +546,191 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/items/{item_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 发布并冻结版本（is_frozen=true，之后禁止原地修改） */
+        post: operations["release_item_endpoint_api_v1_workspaces__workspace_id__items__item_id__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/items/{item_id}/new-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 基于当前对象创建新草稿版本（同 lineage，version_num+1） */
+        post: operations["new_item_version_api_v1_workspaces__workspace_id__items__item_id__new_version_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/items/{item_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 版本历史（同 lineage 全部版本）+ 审计日志（含 JSON Diff） */
+        get: operations["get_item_history_api_v1_workspaces__workspace_id__items__item_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 创建关联边（owner → def） */
+        post: operations["create_part_api_v1_workspaces__workspace_id__parts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 删除关联边 */
+        delete: operations["delete_part_api_v1_workspaces__workspace_id__parts__part_id__delete"];
+        options?: never;
+        head?: never;
+        /** 修改边的名称/属性（owner 已冻结 → 409 + next_action=create_new_version） */
+        patch: operations["patch_part_api_v1_workspaces__workspace_id__parts__part_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 审计日志列表（含 JSON Diff） */
+        get: operations["list_audit_logs_endpoint_api_v1_workspaces__workspace_id__audit_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/libraries/{library_id}/acls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Library ACL 列表 */
+        get: operations["list_library_acls_api_v1_workspaces__workspace_id__libraries__library_id__acls_get"];
+        /** 授予/更新 Library ACL（按 principal upsert） */
+        put: operations["grant_library_acl_api_v1_workspaces__workspace_id__libraries__library_id__acls_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/libraries/{library_id}/acls/{acl_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 撤销 Library ACL */
+        delete: operations["delete_library_acl_api_v1_workspaces__workspace_id__libraries__library_id__acls__acl_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AclGrantRequest
+         * @description 授予/更新 Library 级 ACL（按 library+principal 唯一键 upsert）。
+         */
+        AclGrantRequest: {
+            /**
+             * Principal Type
+             * @enum {string}
+             */
+            principal_type: "user" | "group";
+            /**
+             * Principal Id
+             * Format: uuid
+             */
+            principal_id: string;
+            /**
+             * Permission
+             * @enum {string}
+             */
+            permission: "read" | "write" | "release" | "admin";
+        };
+        /** AclListResponse */
+        AclListResponse: {
+            /** Items */
+            items: components["schemas"]["AclOut"][];
+            /** Total */
+            total: number;
+        };
+        /** AclOut */
+        AclOut: {
+            /** Id */
+            id: string;
+            /** Library Id */
+            library_id: string;
+            /** Principal Type */
+            principal_type: string;
+            /** Principal Id */
+            principal_id: string;
+            /** Permission */
+            permission: string;
+            /** Created At */
+            created_at?: string | null;
+        };
         /**
          * AttributeBindingRef
          * @description AttributeType 被哪些类型绑定引用。
@@ -576,6 +811,48 @@ export interface components {
              * @description 绑定了该属性的类型列表
              */
             bound_to?: components["schemas"]["AttributeBindingRef"][];
+        };
+        /** AuditLogListOut */
+        AuditLogListOut: {
+            /** Items */
+            items: components["schemas"]["AuditLogOut"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Has More */
+            has_more: boolean;
+        };
+        /** AuditLogOut */
+        AuditLogOut: {
+            /** Id */
+            id: string;
+            /** Action */
+            action: string;
+            /** Object Type */
+            object_type: string;
+            /** Object Id */
+            object_id?: string | null;
+            /** Object External Xid */
+            object_external_xid?: string | null;
+            /** Actor User Id */
+            actor_user_id?: string | null;
+            /** Actor Username */
+            actor_username?: string | null;
+            /** Before Json */
+            before_json?: {
+                [key: string]: unknown;
+            } | null;
+            /** After Json */
+            after_json?: {
+                [key: string]: unknown;
+            } | null;
+            /** Reason */
+            reason?: string | null;
+            /** Created At */
+            created_at?: string | null;
         };
         /** Body_import_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_import_post */
         Body_import_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_import_post: {
@@ -1230,6 +1507,27 @@ export interface components {
             probe: components["schemas"]["SchemaProbe"];
         };
         /**
+         * ItemCreateRequest
+         * @description 创建草稿对象。
+         */
+        ItemCreateRequest: {
+            /** Item Type Sid */
+            item_type_sid: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** External Xid */
+            external_xid?: string | null;
+            /** Library Id */
+            library_id?: string | null;
+            /** Attributes */
+            attributes?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
          * ItemDetailOut
          * @description 单对象详情。
          */
@@ -1295,6 +1593,37 @@ export interface components {
             outgoing_total: number;
             /** Incoming Total */
             incoming_total: number;
+        };
+        /**
+         * ItemHistoryOut
+         * @description 版本历史（同 lineage 全部版本）+ 审计日志（含 JSON Diff）。
+         */
+        ItemHistoryOut: {
+            /** Item Id */
+            item_id: string;
+            /** Lineage Id */
+            lineage_id: string;
+            /** Versions */
+            versions: components["schemas"]["ItemWriteOut"][];
+            /** Audit Logs */
+            audit_logs: components["schemas"]["AuditLogOut"][];
+        };
+        /**
+         * ItemPatchRequest
+         * @description 原地修改（仅未冻结草稿允许；已发布节点返回 409 + next_action）。
+         */
+        ItemPatchRequest: {
+            /** Name */
+            name?: string | null;
+            /**
+             * Attributes
+             * @description 浅合并到现有 attributes；值传 null 表示删除该属性键
+             */
+            attributes?: {
+                [key: string]: unknown;
+            } | null;
+            /** Reason */
+            reason?: string | null;
         };
         /**
          * ItemSearchOut
@@ -1404,6 +1733,49 @@ export interface components {
              * @description 该 ItemType 绑定的属性（按 sort_order 排序）
              */
             attributes?: components["schemas"]["BoundAttributeOut"][];
+        };
+        /**
+         * ItemWriteOut
+         * @description 写操作返回的条目精简表示。
+         */
+        ItemWriteOut: {
+            /** Id */
+            id: string;
+            /** Workspace Id */
+            workspace_id: string;
+            /** External Xid */
+            external_xid: string;
+            /** Lineage Id */
+            lineage_id: string;
+            /** Item Type Sid */
+            item_type_sid: string;
+            /** Name */
+            name: string;
+            /** Version Label */
+            version_label: string;
+            /** Version Num */
+            version_num: number;
+            /** Is Latest */
+            is_latest: boolean;
+            /** Status */
+            status: string;
+            /** Is Frozen */
+            is_frozen: boolean;
+            /** Library Id */
+            library_id?: string | null;
+            /** Attributes */
+            attributes?: {
+                [key: string]: unknown;
+            };
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** LoginRequest */
+        LoginRequest: {
+            /** Username */
+            username: string;
+            /** Password */
+            password: string;
         };
         /** MetaCounts */
         MetaCounts: {
@@ -1546,6 +1918,43 @@ export interface components {
              */
             description?: string | null;
         };
+        /** PartCreateRequest */
+        PartCreateRequest: {
+            /**
+             * Owner Item Id
+             * Format: uuid
+             */
+            owner_item_id: string;
+            /**
+             * Def Item Id
+             * Format: uuid
+             */
+            def_item_id: string;
+            /** Part Type Sid */
+            part_type_sid: string;
+            /** External Xid */
+            external_xid?: string | null;
+            /** Part Name */
+            part_name?: string | null;
+            /** Attributes */
+            attributes?: {
+                [key: string]: unknown;
+            };
+        };
+        /** PartPatchRequest */
+        PartPatchRequest: {
+            /** Part Name */
+            part_name?: string | null;
+            /**
+             * Attributes
+             * @description 浅合并；null 值删除键
+             */
+            attributes?: {
+                [key: string]: unknown;
+            } | null;
+            /** Reason */
+            reason?: string | null;
+        };
         /** PartTypeListResponse */
         PartTypeListResponse: {
             /**
@@ -1615,6 +2024,31 @@ export interface components {
              */
             attributes?: components["schemas"]["BoundAttributeOut"][];
         };
+        /** PartWriteOut */
+        PartWriteOut: {
+            /** Id */
+            id: string;
+            /** Workspace Id */
+            workspace_id: string;
+            /** External Xid */
+            external_xid?: string | null;
+            /** Part Type Sid */
+            part_type_sid: string;
+            /** Owner Item Id */
+            owner_item_id: string;
+            /** Def Item Id */
+            def_item_id?: string | null;
+            /** Part Name */
+            part_name?: string | null;
+            /** Sort Order */
+            sort_order: number;
+            /** Attributes */
+            attributes?: {
+                [key: string]: unknown;
+            };
+            /** Created At */
+            created_at?: string | null;
+        };
         /** PathRequest */
         PathRequest: {
             /**
@@ -1663,6 +2097,11 @@ export interface components {
             truncated: boolean;
             /** Warnings */
             warnings: string[];
+        };
+        /** ReasonRequest */
+        ReasonRequest: {
+            /** Reason */
+            reason?: string | null;
         };
         /**
          * ReferencesOut
@@ -1904,6 +2343,19 @@ export interface components {
              */
             foreign_keys?: components["schemas"]["ForeignKeyProbe"][];
         };
+        /** TokenResponse */
+        TokenResponse: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             */
+            token_type: string;
+            /** Expires In */
+            expires_in: number;
+            user: components["schemas"]["UserOut"];
+        };
         /** TraceEdge */
         TraceEdge: {
             /**
@@ -2003,6 +2455,44 @@ export interface components {
              * @description 数量
              */
             count: number;
+        };
+        /** UserCreateRequest */
+        UserCreateRequest: {
+            /** Username */
+            username: string;
+            /** Password */
+            password: string;
+            /** Display Name */
+            display_name?: string | null;
+            /** Email */
+            email?: string | null;
+            /**
+             * Is Admin
+             * @default false
+             */
+            is_admin: boolean;
+        };
+        /** UserListResponse */
+        UserListResponse: {
+            /** Items */
+            items: components["schemas"]["UserOut"][];
+            /** Total */
+            total: number;
+        };
+        /** UserOut */
+        UserOut: {
+            /** Id */
+            id: string;
+            /** Username */
+            username: string;
+            /** Display Name */
+            display_name?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Is Admin */
+            is_admin: boolean;
+            /** Is Active */
+            is_active: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -2335,6 +2825,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+        };
+    };
+    list_users_api_v1_auth_users_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserListResponse"];
+                };
+            };
+        };
+    };
+    create_user_api_v1_auth_users_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2807,6 +3403,41 @@ export interface operations {
             };
         };
     };
+    create_item_api_v1_workspaces__workspace_id__items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemWriteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_item_detail_api_v1_workspaces__workspace_id__items__item_id__get: {
         parameters: {
             query?: never;
@@ -2826,6 +3457,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_item_api_v1_workspaces__workspace_id__items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemPatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemWriteOut"];
                 };
             };
             /** @description Validation Error */
@@ -3383,6 +4050,349 @@ export interface operations {
             };
             /** @description workspace 不存在（workspace_not_found） */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_item_endpoint_api_v1_workspaces__workspace_id__items__item_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemWriteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_item_version_api_v1_workspaces__workspace_id__items__item_id__new_version_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemWriteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_item_history_api_v1_workspaces__workspace_id__items__item_id__history_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemHistoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_part_api_v1_workspaces__workspace_id__parts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartWriteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_part_api_v1_workspaces__workspace_id__parts__part_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_part_api_v1_workspaces__workspace_id__parts__part_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartPatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartWriteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_audit_logs_endpoint_api_v1_workspaces__workspace_id__audit_logs_get: {
+        parameters: {
+            query?: {
+                object_type?: string | null;
+                object_id?: string | null;
+                object_external_xid?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_library_acls_api_v1_workspaces__workspace_id__libraries__library_id__acls_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AclListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_library_acl_api_v1_workspaces__workspace_id__libraries__library_id__acls_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                library_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AclGrantRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AclOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_library_acl_api_v1_workspaces__workspace_id__libraries__library_id__acls__acl_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                library_id: string;
+                acl_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
