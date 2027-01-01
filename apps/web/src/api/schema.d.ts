@@ -24,10 +24,1097 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/meta/enums": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 领域枚举字典（全局） */
+        get: operations["get_global_enums_api_v1_meta_enums_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/meta/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 元模型与数据规模统计 */
+        get: operations["get_meta_summary_api_v1_workspaces__workspace_id__meta_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/meta/dictionary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取完整元模型字典（ItemType/PartType/AttributeType/ObjType/角色映射/枚举） */
+        get: operations["get_meta_dictionary_api_v1_workspaces__workspace_id__meta_dictionary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/meta/item-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ItemType 列表（含绑定的属性与枚举值） */
+        get: operations["list_item_types_api_v1_workspaces__workspace_id__meta_item_types_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/meta/part-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PartType 列表（含 owner/def 名称与绑定属性） */
+        get: operations["list_part_types_api_v1_workspaces__workspace_id__meta_part_types_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/meta/attribute-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** AttributeType 列表（含枚举值与绑定引用） */
+        get: operations["list_attribute_types_api_v1_workspaces__workspace_id__meta_attribute_types_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/meta/obj-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ObjType 列表 */
+        get: operations["list_obj_types_api_v1_workspaces__workspace_id__meta_obj_types_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/meta/enums": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 领域枚举字典（workspace 维度） */
+        get: operations["get_meta_enums_api_v1_workspaces__workspace_id__meta_enums_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/meta/role-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取角色映射配置 */
+        get: operations["get_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_get"];
+        /** 整体替换角色映射配置（请求体与 roles.json 同构） */
+        put: operations["put_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/meta/role-mappings/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 上传 JSON 角色映射配置文件（roles.json） */
+        post: operations["import_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 全局模糊搜索 / 列表（名称、external_xid 模糊；item_type_sid、status 精确过滤） */
+        get: operations["search_items_api_v1_workspaces__workspace_id__items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 单对象详情（含类型绑定属性定义与上下行边计数） */
+        get: operations["get_item_detail_api_v1_workspaces__workspace_id__items__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/items/{item_id}/children": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 下行子节点分组懒加载（按 PartType 分组，每组独立分页） */
+        get: operations["get_item_children_api_v1_workspaces__workspace_id__items__item_id__children_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/items/{item_id}/references": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 上行反向引用（Where Used：哪些对象通过哪条边引用了当前对象） */
+        get: operations["get_item_references_api_v1_workspaces__workspace_id__items__item_id__references_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/query/trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 多跳追溯：从起点按方向/边类型过滤展开（递归 CTE，防环，超限优雅截断） */
+        post: operations["trace_graph_api_v1_query_trace_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/query/path": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 路径查询：搜索起点到终点的最短路径（BFS 防环） */
+        post: operations["find_path_api_v1_query_path_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/checks/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 预置规则包清单 */
+        get: operations["list_rules_api_v1_workspaces__workspace_id__checks_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/checks/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 执行一致性检查（同步，结果持久化） */
+        post: operations["run_checks_api_v1_workspaces__workspace_id__checks_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/checks/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 检查执行记录列表（分页） */
+        get: operations["list_runs_api_v1_workspaces__workspace_id__checks_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/checks/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 检查执行详情（含 findings，分页） */
+        get: operations["get_run_api_v1_workspaces__workspace_id__checks_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/import-jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导入作业状态 */
+        get: operations["get_import_job_api_v1_import_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/import-jobs/{job_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导入作业 SSE 进度流（progress → done/failed） */
+        get: operations["import_job_events_api_v1_import_jobs__job_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/import/sqlite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 导入 SQLite 快照（只读）
+         * @description 以只读模式（mode=ro）打开上传的 SQLite 快照，自动探测表结构/行数/外键，通过可配置 Adapter 映射导入 workspaces / meta_* / items / parts，并分批写入（默认每批 1000 行）。
+         *
+         *     - 重复导入同一快照（SHA-256 与 Adapter 指纹均相同）不会重复写入，返回 200 与 `idempotent=true` 提示；
+         *     - 新导入返回 201 与统计摘要（各表行数、未映射列、悬空边数量、耗时、Schema 探测结果）。
+         *
+         *     `adapter` 为可选 JSON 对象：`{"tables": {"items": "源表名"}, "columns": {"items": {"external_xid": "源列名"}}}`，未指定项使用默认同名映射。
+         */
+        post: operations["import_sqlite_api_v1_workspaces_import_sqlite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/import/xml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 流式导入 ModelExchange XML
+         * @description 使用 lxml.etree.iterparse 以事件流方式解析 `<ModelExchange>` XML（适合 30MB~500MB+ 导出包），解析 `<Info>`、`<Meta>`（ObjTypes/ItemTypes/PartTypes/AttributeTypes，及可选 TypeAttributes/Libraries）与 `<Items>`，按批（默认 1000 个 Item）写入并更新 import_jobs 进度。
+         *
+         *     - 仅含 `<Binary>` 而无可用 `<Plain>` 的 Item 一律标记 `desc_format='rvf_binary'`、`desc_plain=NULL`，原始 base64 负载落盘到 `DATA_DIR/rvf/<workspace_id>/` 并写入导入告警（绝不用空字符串冒充已解析）；
+         *     - 原始 `<ExportConfig>`/`<ExportDate>`/`<ExportedItem>` 等元数据保留在 `workspaces.metadata_json`；
+         *     - 同一文件（SHA-256 相同）重复导入返回 200 与 `idempotent=true` 提示；新导入返回 201。
+         */
+        post: operations["import_xml_api_v1_workspaces_import_xml_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 列出 Workspace
+         * @description 返回 workspace 列表及各表对象计数，支持按来源类型过滤与 limit/offset 分页。
+         */
+        get: operations["list_workspaces_api_v1_workspaces_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Workspace 详情
+         * @description 返回单个 workspace 的导入元数据、对象计数、类型分布与描述格式分布。
+         */
+        get: operations["get_workspace_api_v1_workspaces__workspace_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * 删除 Workspace 及其全部数据
+         * @description 按依赖顺序删除该 workspace 的实例数据、元模型、角色映射、导入任务与治理数据（不影响其他 workspace，也不影响 workspace_id 为空的失败导入记录），并清理 `DATA_DIR/rvf/<workspace_id>/` 下的 RVF 落盘文件。
+         */
+        delete: operations["delete_workspace_api_v1_workspaces__workspace_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AttributeBindingRef
+         * @description AttributeType 被哪些类型绑定引用。
+         */
+        AttributeBindingRef: {
+            /**
+             * Bind Type
+             * @description 绑定目标种类：item=ItemType，part=PartType
+             * @enum {string}
+             */
+            bind_type: "item" | "part";
+            /**
+             * Owner Type Sid
+             * @description 绑定到的 ItemType / PartType SID
+             */
+            owner_type_sid: string;
+        };
+        /** AttributeTypeListResponse */
+        AttributeTypeListResponse: {
+            /**
+             * Items
+             * @description AttributeType 列表（按 sid 排序）
+             */
+            items: components["schemas"]["AttributeTypeOut"][];
+            /**
+             * Total
+             * @description 返回条数
+             */
+            total: number;
+        };
+        /**
+         * AttributeTypeOut
+         * @description 属性类型字典项（含反向绑定引用）。
+         */
+        AttributeTypeOut: {
+            /**
+             * Sid
+             * @description 属性类型 SID
+             */
+            sid: string;
+            /**
+             * Name
+             * @description 属性显示名
+             */
+            name: string;
+            /**
+             * Data Type
+             * @description 数据类型：string/int/float/bool/enum/date/text/xml
+             */
+            data_type: string;
+            /**
+             * Enum Values
+             * @description 枚举可选值（仅 enum 类型有值）
+             */
+            enum_values?: unknown[] | null;
+            /**
+             * Default Value
+             * @description 默认值
+             */
+            default_value?: unknown | null;
+            /**
+             * Is Multivalue
+             * @description 是否多值属性
+             */
+            is_multivalue: boolean;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Description Plain
+             * @description 属性说明
+             */
+            description_plain?: string | null;
+            /**
+             * Bound To
+             * @description 绑定了该属性的类型列表
+             */
+            bound_to?: components["schemas"]["AttributeBindingRef"][];
+        };
+        /** Body_import_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_import_post */
+        Body_import_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_import_post: {
+            /**
+             * File
+             * Format: binary
+             * @description role mapping JSON 文件（.json，内容与 roles.json 同构）
+             */
+            file: string;
+        };
+        /** Body_import_sqlite_api_v1_workspaces_import_sqlite_post */
+        Body_import_sqlite_api_v1_workspaces_import_sqlite_post: {
+            /**
+             * File
+             * Format: binary
+             * @description SQLite 快照文件（.sqlite / .sqlite3 / .db）
+             */
+            file: string;
+            /**
+             * Adapter
+             * @description 可选 Adapter 映射 JSON：{tables:{逻辑表:源表}, columns:{逻辑表:{逻辑列:源列}}}
+             */
+            adapter?: string | null;
+            /**
+             * Workspace Name
+             * @description 可选覆盖 workspace 名称
+             */
+            workspace_name?: string | null;
+            /**
+             * Mode
+             * @description sync（默认，同步返回摘要）或 async（返回 job_id，用 SSE 订阅进度）
+             * @default sync
+             */
+            mode: string;
+        };
+        /** Body_import_xml_api_v1_workspaces_import_xml_post */
+        Body_import_xml_api_v1_workspaces_import_xml_post: {
+            /**
+             * File
+             * Format: binary
+             * @description ModelExchange XML 文件（.xml）
+             */
+            file: string;
+            /**
+             * Workspace Name
+             * @description 可选覆盖 workspace 名称
+             */
+            workspace_name?: string | null;
+            /**
+             * Mode
+             * @description sync（默认，同步返回摘要）或 async（返回 job_id，用 SSE 订阅进度）
+             * @default sync
+             */
+            mode: string;
+        };
+        /**
+         * BoundAttributeDef
+         * @description 绑定到该 Item 类型的属性定义。
+         */
+        BoundAttributeDef: {
+            /** Attribute Type Sid */
+            attribute_type_sid: string;
+            /** Name */
+            name: string;
+            /** Data Type */
+            data_type: string;
+            /** Is Required */
+            is_required: boolean;
+            /** Is Primary */
+            is_primary: boolean;
+            /** Sort Order */
+            sort_order: number;
+            /** Enum Values */
+            enum_values?: unknown[] | null;
+            /** Unit */
+            unit?: string | null;
+        };
+        /**
+         * BoundAttributeOut
+         * @description 绑定到具体 ItemType / PartType 的属性（含绑定元数据）。
+         */
+        BoundAttributeOut: {
+            /**
+             * Sid
+             * @description 属性类型 SID
+             */
+            sid: string;
+            /**
+             * Name
+             * @description 属性显示名
+             */
+            name: string;
+            /**
+             * Data Type
+             * @description 数据类型：string/int/float/bool/enum/date/text/xml
+             */
+            data_type: string;
+            /**
+             * Enum Values
+             * @description 枚举可选值（仅 enum 类型有值）
+             */
+            enum_values?: unknown[] | null;
+            /**
+             * Default Value
+             * @description 默认值
+             */
+            default_value?: unknown | null;
+            /**
+             * Is Multivalue
+             * @description 是否多值属性
+             */
+            is_multivalue: boolean;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Description Plain
+             * @description 属性说明
+             */
+            description_plain?: string | null;
+            /**
+             * Is Required
+             * @description 是否必填
+             */
+            is_required: boolean;
+            /**
+             * Is Primary
+             * @description 是否主属性（标题/标识展示用）
+             */
+            is_primary: boolean;
+            /**
+             * Sort Order
+             * @description 表单中的排序权重（越小越靠前）
+             */
+            sort_order: number;
+        };
+        /** CheckRunDetailOut */
+        CheckRunDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+            /** Rule Pack Version */
+            rule_pack_version: string | null;
+            /** Status */
+            status: string;
+            /** Summary Json */
+            summary_json: {
+                [key: string]: unknown;
+            } | null;
+            /** Triggered By */
+            triggered_by: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Finding Count */
+            finding_count: number;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /** Findings Total */
+            findings_total: number;
+            /** Findings Limit */
+            findings_limit: number;
+            /** Findings Offset */
+            findings_offset: number;
+            /** Findings Has More */
+            findings_has_more: boolean;
+        };
+        /** CheckRunOut */
+        CheckRunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+            /** Rule Pack Version */
+            rule_pack_version: string | null;
+            /** Status */
+            status: string;
+            /** Summary Json */
+            summary_json: {
+                [key: string]: unknown;
+            } | null;
+            /** Triggered By */
+            triggered_by: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Finding Count */
+            finding_count: number;
+        };
+        /**
+         * CheckRunRequest
+         * @description 执行检查请求（全部可选：缺省跑全部预置规则）。
+         */
+        CheckRunRequest: {
+            /**
+             * Rule Ids
+             * @description 要执行的规则 ID（缺省全部）
+             */
+            rule_ids?: string[] | null;
+            /**
+             * Rule Config
+             * @description 按 rule_id 覆盖规则配置（如 trace_chain_broken 的 chains、topology_unbound 的 must_connect）
+             */
+            rule_config?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            } | null;
+        };
+        /** CheckRunsOut */
+        CheckRunsOut: {
+            /** Runs */
+            runs: components["schemas"]["CheckRunOut"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Has More */
+            has_more: boolean;
+        };
+        /**
+         * ChildGroup
+         * @description 按 PartType 分组的下行子节点组。
+         */
+        ChildGroup: {
+            /** Part Type Sid */
+            part_type_sid: string;
+            /** Part Type Name */
+            part_type_name: string;
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Has More */
+            has_more: boolean;
+            /** Edges */
+            edges: components["schemas"]["EdgeChildPair"][];
+        };
+        /** ChildrenOut */
+        ChildrenOut: {
+            /** Groups */
+            groups: components["schemas"]["ChildGroup"][];
+            /** Total Edges */
+            total_edges: number;
+        };
+        /** DanglingEdgeSample */
+        DanglingEdgeSample: {
+            /**
+             * Part External Xid
+             * @description 悬空边自身的 external_xid（若有）
+             */
+            part_external_xid?: string | null;
+            /**
+             * Owner External Xid
+             * @description owner 对象的 external_xid（可解析时）
+             */
+            owner_external_xid?: string | null;
+            /**
+             * Def External Xid
+             * @description def 对象的 external_xid（可解析时）
+             */
+            def_external_xid?: string | null;
+            /**
+             * Reason
+             * @description 悬空原因：owner 为空/缺失时边被丢弃；target 为空/缺失时保留边但 def_item_id 置空
+             * @enum {string}
+             */
+            reason: "null_owner" | "missing_owner" | "null_target" | "missing_target";
+        };
+        /** DataCounts */
+        DataCounts: {
+            /**
+             * Libraries
+             * @description Library 数量
+             */
+            libraries: number;
+            /**
+             * Items
+             * @description Item 数量（全部版本）
+             */
+            items: number;
+            /**
+             * Parts
+             * @description Part 数量
+             */
+            parts: number;
+        };
+        /** DescFormatCounts */
+        DescFormatCounts: {
+            /**
+             * None
+             * @description 无描述
+             */
+            none: number;
+            /**
+             * Plain
+             * @description 纯文本描述
+             */
+            plain: number;
+            /**
+             * Html
+             * @description HTML 描述
+             */
+            html: number;
+            /**
+             * Rvf Binary
+             * @description 仅二进制 RVF 描述（desc_plain 为空）
+             */
+            rvf_binary: number;
+        };
+        /**
+         * EdgeChildPair
+         * @description 一条出边：Part 信息 + 子节点摘要。
+         */
+        EdgeChildPair: {
+            part: components["schemas"]["EdgePartInfo"];
+            child: components["schemas"]["ItemSummary"];
+        };
+        /**
+         * EdgeOwnerPair
+         * @description 一条入边：Part 信息 + 所属节点摘要。
+         */
+        EdgeOwnerPair: {
+            part: components["schemas"]["EdgePartInfo"];
+            owner: components["schemas"]["ItemSummary"];
+        };
+        /**
+         * EdgePartInfo
+         * @description 关系边（Part）概要。
+         */
+        EdgePartInfo: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** External Xid */
+            external_xid: string | null;
+            /** Part Type Sid */
+            part_type_sid: string;
+            /** Part Name */
+            part_name: string | null;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /**
+         * EdgeSidFilter
+         * @description PartType 白名单/黑名单（同时给出时取交集）。
+         */
+        EdgeSidFilter: {
+            /**
+             * Include
+             * @description 白名单：仅沿这些 PartType 展开
+             */
+            include?: string[] | null;
+            /**
+             * Exclude
+             * @description 黑名单：跳过这些 PartType
+             */
+            exclude?: string[] | null;
+        };
+        /** EdgeTypeCount */
+        EdgeTypeCount: {
+            /** Part Type Sid */
+            part_type_sid: string;
+            /** Part Type Name */
+            part_type_name: string;
+            /** Count */
+            count: number;
+        };
+        /**
+         * EnumValuesOut
+         * @description 领域枚举字典（值均为落库使用的字符串）。
+         */
+        EnumValuesOut: {
+            /**
+             * Source Type
+             * @description workspace 来源类型
+             */
+            source_type: string[];
+            /**
+             * Binding Kind
+             * @description 属性绑定目标种类
+             */
+            binding_kind: string[];
+            /**
+             * Attribute Data Type
+             * @description 属性数据类型
+             */
+            attribute_data_type: string[];
+            /**
+             * Version Status
+             * @description Item 版本状态
+             */
+            version_status: string[];
+            /**
+             * Desc Format
+             * @description 描述格式（rvf_binary 表示仅二进制 RVF 描述）
+             */
+            desc_format: string[];
+            /**
+             * Issue Status
+             * @description 问题单状态
+             */
+            issue_status: string[];
+            /**
+             * Severity
+             * @description 一致性检查严重度
+             */
+            severity: string[];
+            /**
+             * View Type
+             * @description 视图类型
+             */
+            view_type: string[];
+            /**
+             * Run Status
+             * @description 一致性检查运行状态
+             */
+            run_status: string[];
+            /**
+             * Principal Type
+             * @description ACL 主体类型
+             */
+            principal_type: string[];
+            /**
+             * Permission
+             * @description ACL 权限
+             */
+            permission: string[];
+            /**
+             * Import Job Status
+             * @description 导入任务状态
+             */
+            import_job_status: string[];
+        };
+        /**
+         * ExportConfigInfo
+         * @description XML ``<ExportConfig>`` 内容（值缺失时为 null）。
+         */
+        ExportConfigInfo: {
+            /**
+             * Include Plain Descriptions
+             * @description IncludePlainDescriptionsValue
+             */
+            include_plain_descriptions?: boolean | null;
+            /**
+             * Include Binary Descriptions
+             * @description IncludeBinaryDescriptionsValue
+             */
+            include_binary_descriptions?: boolean | null;
+            /**
+             * Include Parts
+             * @description IncludePartsValue
+             */
+            include_parts?: boolean | null;
+            /**
+             * Include Meta Model
+             * @description IncludeMetaModelValue
+             */
+            include_meta_model?: boolean | null;
+            /**
+             * Raw
+             * @description 原样保留的 ExportConfig 键值
+             */
+            raw?: {
+                [key: string]: string;
+            };
+        };
+        /** FindingOut */
+        FindingOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Severity */
+            severity: string;
+            /** Target Type */
+            target_type: string;
+            /** Target Id */
+            target_id: string | null;
+            /** Target External Xid */
+            target_external_xid: string | null;
+            /** Message */
+            message: string;
+            /** Suggestion */
+            suggestion: string | null;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** ForeignKeyProbe */
+        ForeignKeyProbe: {
+            /**
+             * From Column
+             * @description 源表外键列名
+             */
+            from_column: string;
+            /**
+             * Target Table
+             * @description 引用的目标表名
+             */
+            target_table: string;
+            /**
+             * Target Column
+             * @description 引用的目标列名
+             */
+            target_column: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -51,6 +1138,1177 @@ export interface components {
              * @description 后端版本号
              */
             version: string;
+        };
+        /**
+         * ImportSummary
+         * @description SQLite 快照导入统计摘要。
+         */
+        ImportSummary: {
+            /**
+             * Job Id
+             * Format: uuid
+             * @description 本次导入任务 ID（import_jobs.id）
+             */
+            job_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 新创建（或重复导入命中）的 workspace ID
+             */
+            workspace_id: string;
+            /**
+             * Workspace Name
+             * @description workspace 名称
+             */
+            workspace_name: string;
+            /**
+             * Filename
+             * @description 上传的原始文件名
+             */
+            filename?: string | null;
+            /**
+             * Sha256
+             * @description 快照文件 SHA-256（幂等判定依据）
+             */
+            sha256: string;
+            /**
+             * Source Type
+             * @description 数据源类型
+             * @constant
+             */
+            source_type: "sqlite";
+            /**
+             * Idempotent
+             * @description true 表示命中重复导入，未再次写入数据
+             */
+            idempotent: boolean;
+            /**
+             * Idempotent Hint
+             * @description 重复导入时的提示信息
+             */
+            idempotent_hint?: string | null;
+            /**
+             * Table Counts
+             * @description 各逻辑表实际导入行数
+             */
+            table_counts: {
+                [key: string]: number;
+            };
+            /**
+             * Unmapped Columns
+             * @description 源表中未被 Adapter 映射的列（key 为源表名）
+             */
+            unmapped_columns?: {
+                [key: string]: string[];
+            };
+            /**
+             * Unmapped Tables
+             * @description 源库中未被 Adapter 映射的表
+             */
+            unmapped_tables?: string[];
+            /**
+             * Dangling Edge Count
+             * @description 悬空边数量
+             */
+            dangling_edge_count: number;
+            /**
+             * Dangling Edge Samples
+             * @description 悬空边样例（最多 20 条）
+             */
+            dangling_edge_samples?: components["schemas"]["DanglingEdgeSample"][];
+            /**
+             * Warnings
+             * @description 导入告警信息
+             */
+            warnings?: string[];
+            /**
+             * Duration Ms
+             * @description 导入耗时（毫秒）
+             */
+            duration_ms: number;
+            /** @description 源快照 Schema 探测结果 */
+            probe: components["schemas"]["SchemaProbe"];
+        };
+        /**
+         * ItemDetailOut
+         * @description 单对象详情。
+         */
+        ItemDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+            /** External Xid */
+            external_xid: string;
+            /**
+             * Lineage Id
+             * Format: uuid
+             */
+            lineage_id: string;
+            /** Item Type Sid */
+            item_type_sid: string;
+            /** Item Type Name */
+            item_type_name?: string | null;
+            /** Name */
+            name: string;
+            /** Version Label */
+            version_label: string;
+            /** Version Num */
+            version_num: number;
+            /** Is Latest */
+            is_latest: boolean;
+            /** Status */
+            status: string;
+            /** Is Frozen */
+            is_frozen: boolean;
+            /** Library Id */
+            library_id?: string | null;
+            /** Library Name */
+            library_name?: string | null;
+            /** Attributes */
+            attributes: {
+                [key: string]: unknown;
+            };
+            /** Attribute Definitions */
+            attribute_definitions: components["schemas"]["BoundAttributeDef"][];
+            /** Desc Format */
+            desc_format: string;
+            /** Desc Plain */
+            desc_plain: string | null;
+            /** Desc Raw Ref */
+            desc_raw_ref: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Outgoing Counts */
+            outgoing_counts: components["schemas"]["EdgeTypeCount"][];
+            /** Incoming Counts */
+            incoming_counts: components["schemas"]["EdgeTypeCount"][];
+            /** Outgoing Total */
+            outgoing_total: number;
+            /** Incoming Total */
+            incoming_total: number;
+        };
+        /**
+         * ItemSearchOut
+         * @description 模糊搜索 / 列表响应。
+         */
+        ItemSearchOut: {
+            /** Items */
+            items: components["schemas"]["ItemSummary"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Has More */
+            has_more: boolean;
+        };
+        /**
+         * ItemSummary
+         * @description 条目摘要（列表/搜索/子节点/反向引用共用）。
+         */
+        ItemSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+            /** External Xid */
+            external_xid: string;
+            /** Item Type Sid */
+            item_type_sid: string;
+            /** Name */
+            name: string;
+            /** Version Label */
+            version_label: string;
+            /** Version Num */
+            version_num: number;
+            /** Is Latest */
+            is_latest: boolean;
+            /** Status */
+            status: string;
+            /** Desc Format */
+            desc_format: string;
+            /** Library Name */
+            library_name?: string | null;
+        };
+        /** ItemTypeListResponse */
+        ItemTypeListResponse: {
+            /**
+             * Items
+             * @description ItemType 列表（按 sid 排序）
+             */
+            items: components["schemas"]["ItemTypeOut"][];
+            /**
+             * Total
+             * @description 返回条数
+             */
+            total: number;
+        };
+        /**
+         * ItemTypeOut
+         * @description ItemType 字典项（含其绑定的属性定义）。
+         */
+        ItemTypeOut: {
+            /**
+             * Sid
+             * @description ItemType SID
+             */
+            sid: string;
+            /**
+             * Name
+             * @description 显示名
+             */
+            name: string;
+            /**
+             * Parent Sid
+             * @description 父类型 SID
+             */
+            parent_sid?: string | null;
+            /**
+             * Abstract
+             * @description 是否抽象类型
+             */
+            abstract: boolean;
+            /**
+             * Default View Id
+             * @description 默认视图配置 ID
+             */
+            default_view_id?: string | null;
+            /**
+             * Icon
+             * @description 图标标识
+             */
+            icon?: string | null;
+            /**
+             * Description Plain
+             * @description 类型说明
+             */
+            description_plain?: string | null;
+            /**
+             * Attributes
+             * @description 该 ItemType 绑定的属性（按 sort_order 排序）
+             */
+            attributes?: components["schemas"]["BoundAttributeOut"][];
+        };
+        /** MetaCounts */
+        MetaCounts: {
+            /**
+             * Obj Types
+             * @description ObjType 数量
+             */
+            obj_types: number;
+            /**
+             * Item Types
+             * @description ItemType 数量
+             */
+            item_types: number;
+            /**
+             * Part Types
+             * @description PartType 数量
+             */
+            part_types: number;
+            /**
+             * Attribute Types
+             * @description AttributeType 数量
+             */
+            attribute_types: number;
+            /**
+             * Type Attributes
+             * @description 类型-属性绑定数量
+             */
+            type_attributes: number;
+            /**
+             * Role Mappings
+             * @description 角色映射数量
+             */
+            role_mappings: number;
+        };
+        /**
+         * MetaDictionaryOut
+         * @description 一次返回前端渲染所需的全部元模型定义与枚举值。
+         */
+        MetaDictionaryOut: {
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description workspace ID
+             */
+            workspace_id: string;
+            /**
+             * Item Types
+             * @description ItemType 及其绑定属性
+             */
+            item_types: components["schemas"]["ItemTypeOut"][];
+            /**
+             * Part Types
+             * @description PartType 及其绑定属性
+             */
+            part_types: components["schemas"]["PartTypeOut"][];
+            /**
+             * Attribute Types
+             * @description AttributeType 字典
+             */
+            attribute_types: components["schemas"]["AttributeTypeOut"][];
+            /**
+             * Obj Types
+             * @description ObjType 字典
+             */
+            obj_types: components["schemas"]["ObjTypeOut"][];
+            /** @description 角色映射配置 */
+            role_mappings: components["schemas"]["RoleMappingProfileOut"];
+            /** @description 领域枚举字典 */
+            enums: components["schemas"]["EnumValuesOut"];
+        };
+        /**
+         * MetaSummaryOut
+         * @description 元模型与数据规模统计。
+         */
+        MetaSummaryOut: {
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description workspace ID
+             */
+            workspace_id: string;
+            /**
+             * Workspace Name
+             * @description workspace 名称
+             */
+            workspace_name: string;
+            /**
+             * Source Type
+             * @description workspace 来源类型
+             */
+            source_type: string;
+            /** @description 元模型定义数量 */
+            meta_counts: components["schemas"]["MetaCounts"];
+            /** @description 实例数据数量 */
+            data_counts: components["schemas"]["DataCounts"];
+            /** @description Item 描述格式分布 */
+            desc_format_counts: components["schemas"]["DescFormatCounts"];
+            /**
+             * Items By Type
+             * @description 按 ItemType 分布的 Item 数量（含 0 项）
+             */
+            items_by_type: components["schemas"]["TypeCount"][];
+            /**
+             * Parts By Type
+             * @description 按 PartType 分布的 Part 数量（含 0 项）
+             */
+            parts_by_type: components["schemas"]["TypeCount"][];
+        };
+        /** ObjTypeListResponse */
+        ObjTypeListResponse: {
+            /**
+             * Items
+             * @description ObjType 列表（按 sid 排序）
+             */
+            items: components["schemas"]["ObjTypeOut"][];
+            /**
+             * Total
+             * @description 返回条数
+             */
+            total: number;
+        };
+        /**
+         * ObjTypeOut
+         * @description 基础对象类型字典项。
+         */
+        ObjTypeOut: {
+            /**
+             * Sid
+             * @description ObjType SID
+             */
+            sid: string;
+            /**
+             * Name
+             * @description 显示名
+             */
+            name: string;
+            /**
+             * Description
+             * @description 说明
+             */
+            description?: string | null;
+        };
+        /** PartTypeListResponse */
+        PartTypeListResponse: {
+            /**
+             * Items
+             * @description PartType 列表（按 sid 排序）
+             */
+            items: components["schemas"]["PartTypeOut"][];
+            /**
+             * Total
+             * @description 返回条数
+             */
+            total: number;
+        };
+        /**
+         * PartTypeOut
+         * @description PartType（关系边类型）字典项。
+         */
+        PartTypeOut: {
+            /**
+             * Sid
+             * @description PartType SID
+             */
+            sid: string;
+            /**
+             * Name
+             * @description 显示名（如 derivesSafetyGoal）
+             */
+            name: string;
+            /**
+             * Owner Item Type Sid
+             * @description 边的 owner 端 ItemType SID
+             */
+            owner_item_type_sid: string;
+            /**
+             * Owner Item Type Name
+             * @description owner 端 ItemType 名称
+             */
+            owner_item_type_name?: string | null;
+            /**
+             * Def Obj Type Sid
+             * @description 边的 def 端对象类型 SID
+             */
+            def_obj_type_sid: string;
+            /**
+             * Def Obj Type Name
+             * @description def 端对象类型名称
+             */
+            def_obj_type_name?: string | null;
+            /**
+             * Multiplicity
+             * @description 重数，如 1..* / 0..1
+             */
+            multiplicity: string;
+            /**
+             * Is Reference
+             * @description 是否引用型边
+             */
+            is_reference: boolean;
+            /**
+             * Description Plain
+             * @description 边类型说明
+             */
+            description_plain?: string | null;
+            /**
+             * Attributes
+             * @description 该 PartType 绑定的属性
+             */
+            attributes?: components["schemas"]["BoundAttributeOut"][];
+        };
+        /** PathRequest */
+        PathRequest: {
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+            /**
+             * Start Item Id
+             * Format: uuid
+             */
+            start_item_id: string;
+            /**
+             * Target Item Id
+             * Format: uuid
+             */
+            target_item_id: string;
+            /**
+             * Direction
+             * @description 展开方向：out / in / both
+             * @default both
+             */
+            direction: string;
+            edge_sids?: components["schemas"]["EdgeSidFilter"];
+            /**
+             * Max Depth
+             * @default 6
+             */
+            max_depth: number;
+            /**
+             * Max Nodes
+             * @description 搜索过程中访问节点上限
+             * @default 500
+             */
+            max_nodes: number;
+        };
+        /** PathResponse */
+        PathResponse: {
+            /** Found */
+            found: boolean;
+            /** Nodes */
+            nodes: components["schemas"]["TraceNode"][];
+            /** Edges */
+            edges: components["schemas"]["TraceEdge"][];
+            /** Truncated */
+            truncated: boolean;
+            /** Warnings */
+            warnings: string[];
+        };
+        /**
+         * ReferencesOut
+         * @description 上行反向引用（Where Used）响应。
+         */
+        ReferencesOut: {
+            /** References */
+            references: components["schemas"]["EdgeOwnerPair"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Has More */
+            has_more: boolean;
+        };
+        /**
+         * RoleMappingEntryIn
+         * @description roles.json 中的单条角色映射。
+         */
+        RoleMappingEntryIn: {
+            /**
+             * Logical Role
+             * @description 逻辑角色名
+             */
+            logical_role: string;
+            /**
+             * Target Sid
+             * @description 目标 SID
+             */
+            target_sid: string;
+            /**
+             * Description
+             * @description 角色说明
+             */
+            description?: string | null;
+        };
+        /**
+         * RoleMappingOut
+         * @description 单条角色映射及其目标解析结果。
+         */
+        RoleMappingOut: {
+            /**
+             * Logical Role
+             * @description 逻辑角色名（如 SafetyGoal / HARA_Event / SOA_Service）
+             */
+            logical_role: string;
+            /**
+             * Target Sid
+             * @description 映射到的实际 SID
+             */
+            target_sid: string;
+            /**
+             * Description
+             * @description 角色说明
+             */
+            description?: string | null;
+            /**
+             * Target Exists
+             * @description target_sid 是否存在于当前 workspace 的元模型中
+             */
+            target_exists: boolean;
+            /**
+             * Target Kind
+             * @description 命中的元模型种类（item_type 优先于 part_type，再于 obj_type）
+             */
+            target_kind?: ("item_type" | "part_type" | "obj_type") | null;
+            /**
+             * Target Name
+             * @description 命中目标的显示名
+             */
+            target_name?: string | null;
+        };
+        /**
+         * RoleMappingProfileOut
+         * @description 当前 workspace 的角色映射配置文件（与 roles.json 同构）。
+         */
+        RoleMappingProfileOut: {
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description workspace ID
+             */
+            workspace_id: string;
+            /**
+             * Profile
+             * @description 配置档名称（roles.json 的 profile）
+             */
+            profile?: string | null;
+            /**
+             * Description
+             * @description 配置说明
+             */
+            description?: string | null;
+            /**
+             * Roles
+             * @description 角色映射条目（按 logical_role 排序）
+             */
+            roles: components["schemas"]["RoleMappingOut"][];
+            /**
+             * Warnings
+             * @description target_sid 在元模型中不存在的告警
+             */
+            warnings?: string[];
+        };
+        /**
+         * RoleMappingUpdateRequest
+         * @description PUT /meta/role-mappings 的请求体（与 roles.json 文件内容同构）。
+         */
+        RoleMappingUpdateRequest: {
+            /**
+             * Profile
+             * @description 配置档名称
+             */
+            profile?: string | null;
+            /**
+             * Description
+             * @description 配置说明
+             */
+            description?: string | null;
+            /**
+             * Roles
+             * @description 全量角色映射条目
+             */
+            roles: components["schemas"]["RoleMappingEntryIn"][];
+        };
+        /** RuleInfoOut */
+        RuleInfoOut: {
+            /** Rule Id */
+            rule_id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Severity */
+            severity: string;
+            /** Default Config */
+            default_config: {
+                [key: string]: unknown;
+            };
+        };
+        /** RulePackOut */
+        RulePackOut: {
+            /** Rule Pack Version */
+            rule_pack_version: string;
+            /** Rules */
+            rules: components["schemas"]["RuleInfoOut"][];
+        };
+        /**
+         * RvfBinaryItem
+         * @description 仅含 ``<Binary>`` 而无可用 ``<Plain>`` 的 Item（RVF 二进制描述）。
+         */
+        RvfBinaryItem: {
+            /**
+             * External Xid
+             * @description Item 的 external_xid
+             */
+            external_xid: string;
+            /**
+             * Desc Raw Ref
+             * @description 原始 base64 负载落盘引用（相对 DATA_DIR，如 rvf/<workspace_id>/<xid>.rvf.b64）
+             */
+            desc_raw_ref?: string | null;
+            /**
+             * Payload Bytes
+             * @description 原始 base64 负载文本的字节数
+             */
+            payload_bytes: number;
+            /**
+             * Payload Sha256
+             * @description 原始 base64 负载文本的 SHA-256
+             */
+            payload_sha256: string;
+            /**
+             * Base64 Valid
+             * @description 负载是否为合法 base64
+             */
+            base64_valid: boolean;
+        };
+        /** SchemaProbe */
+        SchemaProbe: {
+            /**
+             * Sha256
+             * @description 快照文件 SHA-256
+             */
+            sha256: string;
+            /**
+             * Size Bytes
+             * @description 快照文件字节数
+             */
+            size_bytes: number;
+            /**
+             * Table Count
+             * @description 数据表数量（不含 sqlite_ 系统表）
+             */
+            table_count: number;
+            /**
+             * Total Rows
+             * @description 所有数据表行数之和
+             */
+            total_rows: number;
+            /**
+             * Foreign Key Count
+             * @description 外键定义总数
+             */
+            foreign_key_count: number;
+            /**
+             * Tables
+             * @description 表结构探测明细
+             */
+            tables?: components["schemas"]["TableProbe"][];
+        };
+        /**
+         * SourceType
+         * @enum {string}
+         */
+        SourceType: "sqlite" | "xml" | "native";
+        /** TableProbe */
+        TableProbe: {
+            /**
+             * Name
+             * @description 表名
+             */
+            name: string;
+            /**
+             * Row Count
+             * @description 表行数
+             */
+            row_count: number;
+            /**
+             * Columns
+             * @description 按定义顺序排列的列名
+             */
+            columns: string[];
+            /**
+             * Foreign Keys
+             * @description 表外键列表
+             */
+            foreign_keys?: components["schemas"]["ForeignKeyProbe"][];
+        };
+        /** TraceEdge */
+        TraceEdge: {
+            /**
+             * Part Id
+             * Format: uuid
+             */
+            part_id: string;
+            /** Part Type Sid */
+            part_type_sid: string;
+            /** Owner Item Id */
+            owner_item_id: string | null;
+            /** Def Item Id */
+            def_item_id: string | null;
+            /** External Xid */
+            external_xid: string | null;
+            /** Part Name */
+            part_name: string | null;
+        };
+        /** TraceNode */
+        TraceNode: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** External Xid */
+            external_xid: string;
+            /** Item Type Sid */
+            item_type_sid: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Depth */
+            depth: number;
+        };
+        /** TraceRequest */
+        TraceRequest: {
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+            /**
+             * Start Item Id
+             * Format: uuid
+             */
+            start_item_id: string;
+            /**
+             * Direction
+             * @description 展开方向：out / in / both
+             * @default out
+             */
+            direction: string;
+            edge_sids?: components["schemas"]["EdgeSidFilter"];
+            /**
+             * Max Depth
+             * @description 最大跳数（1..12，默认 6）
+             * @default 6
+             */
+            max_depth: number;
+            /**
+             * Max Nodes
+             * @description 返回节点上限（默认 500）
+             * @default 500
+             */
+            max_nodes: number;
+        };
+        /** TraceResponse */
+        TraceResponse: {
+            /** Nodes */
+            nodes: components["schemas"]["TraceNode"][];
+            /** Edges */
+            edges: components["schemas"]["TraceEdge"][];
+            /** Truncated */
+            truncated: boolean;
+            /** Warnings */
+            warnings: string[];
+        };
+        /**
+         * TypeCount
+         * @description 按类型分组的数量（用于概览与元模型统计）。
+         */
+        TypeCount: {
+            /**
+             * Sid
+             * @description 类型 SID
+             */
+            sid: string;
+            /**
+             * Name
+             * @description 类型名称
+             */
+            name?: string | null;
+            /**
+             * Count
+             * @description 数量
+             */
+            count: number;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** WorkspaceCounts */
+        WorkspaceCounts: {
+            /**
+             * Items
+             * @description Item 数量（全部版本）
+             */
+            items: number;
+            /**
+             * Parts
+             * @description Part 数量
+             */
+            parts: number;
+            /**
+             * Libraries
+             * @description Library 数量
+             */
+            libraries: number;
+            /**
+             * Item Types
+             * @description ItemType 数量
+             */
+            item_types: number;
+            /**
+             * Part Types
+             * @description PartType 数量
+             */
+            part_types: number;
+            /**
+             * Attribute Types
+             * @description AttributeType 数量
+             */
+            attribute_types: number;
+            /**
+             * Role Mappings
+             * @description 角色映射数量
+             */
+            role_mappings: number;
+            /**
+             * Import Jobs
+             * @description 导入任务记录数（含失败与幂等命中）
+             */
+            import_jobs: number;
+        };
+        /** WorkspaceDeleteResponse */
+        WorkspaceDeleteResponse: {
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 被删除的 workspace ID
+             */
+            workspace_id: string;
+            /**
+             * Deleted
+             * @description 是否删除成功
+             */
+            deleted: boolean;
+            /**
+             * Deleted Rows
+             * @description 各表实际删除的行数
+             */
+            deleted_rows: {
+                [key: string]: number;
+            };
+            /**
+             * Rvf Files Removed
+             * @description 清理的 RVF 落盘文件数
+             */
+            rvf_files_removed: number;
+        };
+        /**
+         * WorkspaceDetail
+         * @description workspace 详情：含导入元数据与分布统计。
+         */
+        WorkspaceDetail: {
+            /**
+             * Id
+             * Format: uuid
+             * @description workspace ID
+             */
+            id: string;
+            /**
+             * Name
+             * @description workspace 名称
+             */
+            name: string;
+            /**
+             * Source Type
+             * @description 来源类型：sqlite / xml / native
+             */
+            source_type: string;
+            /**
+             * Schema Version
+             * @description 源快照 schema 版本
+             */
+            schema_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /** @description 各表对象数量 */
+            counts: components["schemas"]["WorkspaceCounts"];
+            /**
+             * Metadata Json
+             * @description 导入时保留的原始元数据（ExportConfig/ExportDate 等）
+             */
+            metadata_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Items By Type
+             * @description 按 ItemType 分布的 Item 数量（含 0 项）
+             */
+            items_by_type: components["schemas"]["TypeCount"][];
+            /**
+             * Parts By Type
+             * @description 按 PartType 分布的 Part 数量（含 0 项）
+             */
+            parts_by_type: components["schemas"]["TypeCount"][];
+            /** @description Item 描述格式分布 */
+            desc_format_counts: components["schemas"]["DescFormatCounts"];
+        };
+        /** WorkspaceListResponse */
+        WorkspaceListResponse: {
+            /**
+             * Items
+             * @description workspace 列表
+             */
+            items: components["schemas"]["WorkspaceSummary"][];
+            /**
+             * Total
+             * @description 满足条件的 workspace 总数
+             */
+            total: number;
+            /**
+             * Limit
+             * @description 本页大小
+             */
+            limit: number;
+            /**
+             * Offset
+             * @description 本页起始偏移
+             */
+            offset: number;
+        };
+        /** WorkspaceSummary */
+        WorkspaceSummary: {
+            /**
+             * Id
+             * Format: uuid
+             * @description workspace ID
+             */
+            id: string;
+            /**
+             * Name
+             * @description workspace 名称
+             */
+            name: string;
+            /**
+             * Source Type
+             * @description 来源类型：sqlite / xml / native
+             */
+            source_type: string;
+            /**
+             * Schema Version
+             * @description 源快照 schema 版本
+             */
+            schema_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+            /** @description 各表对象数量 */
+            counts: components["schemas"]["WorkspaceCounts"];
+        };
+        /**
+         * XmlImportSummary
+         * @description ModelExchange XML 流式导入统计摘要（TASK-007）。
+         */
+        XmlImportSummary: {
+            /**
+             * Job Id
+             * Format: uuid
+             * @description 本次导入任务 ID（import_jobs.id）
+             */
+            job_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 新创建（或重复导入命中）的 workspace ID
+             */
+            workspace_id: string;
+            /**
+             * Workspace Name
+             * @description workspace 名称
+             */
+            workspace_name: string;
+            /**
+             * Filename
+             * @description 上传的原始文件名
+             */
+            filename?: string | null;
+            /**
+             * Sha256
+             * @description XML 文件 SHA-256（幂等判定依据）
+             */
+            sha256: string;
+            /**
+             * Source Type
+             * @description 数据源类型
+             * @constant
+             */
+            source_type: "xml";
+            /**
+             * Idempotent
+             * @description true 表示命中重复导入，未再次写入数据
+             */
+            idempotent: boolean;
+            /**
+             * Idempotent Hint
+             * @description 重复导入时的提示信息
+             */
+            idempotent_hint?: string | null;
+            /**
+             * Model Exchange Version
+             * @description <ModelExchange version>
+             */
+            model_exchange_version?: string | null;
+            /**
+             * Generator
+             * @description <ModelExchange generator>
+             */
+            generator?: string | null;
+            /**
+             * Export Date
+             * @description <Info>/<ExportDate>
+             */
+            export_date?: string | null;
+            /** @description <Info>/<ExportConfig> */
+            export_config: components["schemas"]["ExportConfigInfo"];
+            /**
+             * Table Counts
+             * @description 各逻辑表实际导入行数
+             */
+            table_counts: {
+                [key: string]: number;
+            };
+            /**
+             * Rvf Binary Count
+             * @description 仅含 <Binary> 无可用 <Plain> 的 Item 数量
+             */
+            rvf_binary_count: number;
+            /**
+             * Rvf Binary Items
+             * @description RVF 二进制描述 Item 明细（external_xid/落盘引用/校验）
+             */
+            rvf_binary_items?: components["schemas"]["RvfBinaryItem"][];
+            /**
+             * Mixed Description Count
+             * @description 同时含 <Plain> 与 <Binary> 的 Item 数量（以 Plain 为准）
+             * @default 0
+             */
+            mixed_description_count: number;
+            /**
+             * Libraries Auto Created
+             * @description 按 Item 引用的 library key 自动创建的库数量
+             * @default 0
+             */
+            libraries_auto_created: number;
+            /**
+             * Dangling Edge Count
+             * @description 悬空边数量
+             */
+            dangling_edge_count: number;
+            /**
+             * Dangling Edge Samples
+             * @description 悬空边样例（最多 20 条）
+             */
+            dangling_edge_samples?: components["schemas"]["DanglingEdgeSample"][];
+            /**
+             * Warnings
+             * @description 导入告警信息
+             */
+            warnings?: string[];
+            /**
+             * Duration Ms
+             * @description 导入耗时（毫秒）
+             */
+            duration_ms: number;
         };
     };
     responses: never;
@@ -77,6 +2335,1066 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    get_global_enums_api_v1_meta_enums_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnumValuesOut"];
+                };
+            };
+        };
+    };
+    get_meta_summary_api_v1_workspaces__workspace_id__meta_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetaSummaryOut"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_meta_dictionary_api_v1_workspaces__workspace_id__meta_dictionary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetaDictionaryOut"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_item_types_api_v1_workspaces__workspace_id__meta_item_types_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemTypeListResponse"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_part_types_api_v1_workspaces__workspace_id__meta_part_types_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartTypeListResponse"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_attribute_types_api_v1_workspaces__workspace_id__meta_attribute_types_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributeTypeListResponse"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_obj_types_api_v1_workspaces__workspace_id__meta_obj_types_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjTypeListResponse"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_meta_enums_api_v1_workspaces__workspace_id__meta_enums_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnumValuesOut"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleMappingProfileOut"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleMappingUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleMappingProfileOut"];
+                };
+            };
+            /** @description 角色映射校验失败（duplicate_logical_role / unknown_target_sid） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_role_mappings_api_v1_workspaces__workspace_id__meta_role_mappings_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleMappingProfileOut"];
+                };
+            };
+            /** @description 非法扩展名 / 空文件 / 非法 JSON / 字段校验失败 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 上传文件超过 2 MB 限制 */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_items_api_v1_workspaces__workspace_id__items_get: {
+        parameters: {
+            query?: {
+                /** @description 对名称与 external_xid 做不区分大小写模糊匹配 */
+                q?: string | null;
+                item_type_sid?: string | null;
+                status?: string | null;
+                /** @description 页大小（1..200） */
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemSearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_item_detail_api_v1_workspaces__workspace_id__items__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_item_children_api_v1_workspaces__workspace_id__items__item_id__children_get: {
+        parameters: {
+            query?: {
+                /** @description 页大小（1..200）（每组） */
+                limit?: number;
+                /** @description 偏移量（每组） */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildrenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_item_references_api_v1_workspaces__workspace_id__items__item_id__references_get: {
+        parameters: {
+            query?: {
+                /** @description 页大小（1..200） */
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferencesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trace_graph_api_v1_query_trace_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TraceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_path_api_v1_query_path_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PathRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_rules_api_v1_workspaces__workspace_id__checks_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulePackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_checks_api_v1_workspaces__workspace_id__checks_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CheckRunRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_api_v1_workspaces__workspace_id__checks_runs_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckRunsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_workspaces__workspace_id__checks_runs__run_id__get: {
+        parameters: {
+            query?: {
+                findings_limit?: number;
+                findings_offset?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckRunDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_import_job_api_v1_import_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_job_events_api_v1_import_jobs__job_id__events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_sqlite_api_v1_workspaces_import_sqlite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_sqlite_api_v1_workspaces_import_sqlite_post"];
+            };
+        };
+        responses: {
+            /** @description 命中幂等，未重复写入 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSummary"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSummary"];
+                };
+            };
+            /** @description 非法扩展名 / 损坏文件 / Adapter 配置或表结构不兼容 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 上传文件超过大小限制 */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_xml_api_v1_workspaces_import_xml_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_xml_api_v1_workspaces_import_xml_post"];
+            };
+        };
+        responses: {
+            /** @description 命中幂等，未重复写入 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["XmlImportSummary"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["XmlImportSummary"];
+                };
+            };
+            /** @description 非法扩展名 / 畸形 XML / 根节点或元模型校验失败 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 上传文件超过大小限制 */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_workspaces_api_v1_workspaces_get: {
+        parameters: {
+            query?: {
+                /** @description 每页条数 */
+                limit?: number;
+                /** @description 起始偏移 */
+                offset?: number;
+                /** @description 按来源类型过滤 */
+                source_type?: components["schemas"]["SourceType"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workspace_api_v1_workspaces__workspace_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceDetail"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_workspace_api_v1_workspaces__workspace_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceDeleteResponse"];
+                };
+            };
+            /** @description workspace 不存在（workspace_not_found） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
