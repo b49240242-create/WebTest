@@ -25,11 +25,23 @@ export type RulePackOut = Schemas["RulePackOut"];
 export type ImportSummary = Schemas["ImportSummary"];
 export type XmlImportSummary = Schemas["XmlImportSummary"];
 export type RoleMappingProfileOut = Schemas["RoleMappingProfileOut"];
-export type ViewConfigOut = Schemas["ViewConfigOut"];
-export type ViewConfigListResponse = Schemas["ViewConfigListResponse"];
-export type ExportColumnSpec = Schemas["ExportColumnSpec"];
+export type AuthUser = {
+  id: string;
+  username: string;
+  display_name?: string | null;
+  email?: string | null;
+  is_admin: boolean;
+  is_active: boolean;
+};
+export type TokenResponse = Schemas["TokenResponse"];
+export type ItemWriteOut = Schemas["ItemWriteOut"];
+export type ItemHistoryOut = Schemas["ItemHistoryOut"];
+export type AuditLogOut = Schemas["AuditLogOut"];
+export type PartWriteOut = Schemas["PartWriteOut"];
 
 import { API_BASE_URL, ApiError } from "@/api/client";
+import { getAccessToken, setAccessToken } from "@/api/authToken";
+import { useAuthStore } from "@/stores/authStore";
 
 export class ApiResponseError extends Error {
   constructor(
@@ -43,16 +55,32 @@ export class ApiResponseError extends Error {
   }
 }
 
+function redirectToLogin(): void {
+  setAccessToken(null);
+  useAuthStore.getState().logout();
+  if (!window.location.hash.startsWith("#/login")) {
+    window.location.hash = "#/login";
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAccessToken();
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
-      headers: { Accept: "application/json", ...(init?.headers ?? {}) },
+      headers: {
+        Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init?.headers ?? {}),
+      },
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError(0, "无法连接后端服务，请确认 API 已启动（默认 http://localhost:8000）。");
+  }
+  if (response.status === 401 && !path.startsWith("/api/v1/auth/login")) {
+    redirectToLogin();
   }
   if (!response.ok) {
     let code = "http_error";
@@ -112,17 +140,10 @@ export function fetchMetaDictionary(wid: string, signal?: AbortSignal) {
 
 export function searchItems(
   wid: string,
-  params: {
-    q?: string;
-    item_type_sid?: string;
-    status?: string;
-    limit?: number;
-    offset?: number;
-    include_counts?: boolean;
-  },
+  params: { q?: string; item_type_sid?: string; status?: string; limit?: number; offset?: number },
   signal?: AbortSignal,
 ) {
-  return request<ItemSearchOut>(`/api/v1/workspaces/${wid}/items${qs(params as Record<string, string | number | undefined>)}`, { signal });
+  return request<ItemSearchOut>(`/api/v1/workspaces/${wid}/items${qs(params)}`, { signal });
 }
 
 export function fetchItemDetail(wid: string, itemId: string, signal?: AbortSignal) {
@@ -186,80 +207,6 @@ export function fetchCheckRun(wid: string, runId: string, signal?: AbortSignal) 
 }
 
 // ---------------------------------------------------------------------------
-// Grid：视图配置 + Excel 导出（TASK-015）
-// ---------------------------------------------------------------------------
-
-export function fetchViewConfigs(
-  wid: string,
-  params: { view_type?: string } = {},
-  signal?: AbortSignal,
-) {
-  return request<ViewConfigListResponse>(`/api/v1/workspaces/${wid}/views${qs(params)}`, { signal });
-}
-
-export function createViewConfig(
-  wid: string,
-  body: { name: string; view_type: string; config: Record<string, unknown>; is_shared?: boolean },
-  signal?: AbortSignal,
-) {
-  return request<ViewConfigOut>(`/api/v1/workspaces/${wid}/views`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal,
-  });
-}
-
-export function deleteViewConfig(wid: string, viewId: string, signal?: AbortSignal) {
-  return request<void>(`/api/v1/workspaces/${wid}/views/${viewId}`, { method: "DELETE", signal });
-}
-
-/** POST 导出请求 → 下载 .xlsx（blob，非 JSON）。 */
-export async function exportGridExcel(
-  wid: string,
-  body: {
-    q?: string | null;
-    item_type_sid?: string | null;
-    status?: string | null;
-    title?: string;
-    columns: ExportColumnSpec[];
-  },
-): Promise<{ filename: string; blob: Blob }> {
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE_URL}/api/v1/workspaces/${wid}/export/excel`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    throw new ApiError(0, "导出失败：无法连接后端服务。");
-  }
-  if (!response.ok) {
-    let code = "http_error";
-    let message = `导出失败：HTTP ${response.status}`;
-    try {
-      const payload = (await response.json()) as { error?: { code: string; message: string } };
-      if (payload?.error) {
-        code = payload.error.code;
-        message = payload.error.message;
-      }
-    } catch {
-      /* ignore */
-    }
-    throw new ApiResponseError(response.status, code, message);
-  }
-  const blob = await response.blob();
-  const disposition = response.headers.get("Content-Disposition") ?? "";
-  const star = /filename\*=UTF-8''([^;]+)/.exec(disposition);
-  const plain = /filename="?([^";]+)"?/.exec(disposition);
-  let filename = "webtest-export.xlsx";
-  if (star) filename = decodeURIComponent(star[1]);
-  else if (plain) filename = plain[1];
-  return { filename, blob };
-}
-
-// ---------------------------------------------------------------------------
 // 导入：multipart 上传（mode=async → 202 {job_id}）+ SSE 订阅
 // ---------------------------------------------------------------------------
 
@@ -297,9 +244,11 @@ export async function uploadImport(
   form.append("mode", options.mode ?? "sync");
   let response: Response;
   try {
+    const token = getAccessToken();
     response = await fetch(`${API_BASE_URL}/api/v1/workspaces/import/${kind}`, {
       method: "POST",
       body: form,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       signal,
     });
   } catch (error) {
@@ -336,7 +285,9 @@ export function subscribeImportEvents(
     onFailed?: (status: ImportJobStatus) => void;
   },
 ): () => void {
-  const source = new EventSource(`${API_BASE_URL}/api/v1/import-jobs/${jobId}/events`);
+  const token = getAccessToken();
+  const tokenQuery = token ? `?access_token=${encodeURIComponent(token)}` : "";
+  const source = new EventSource(`${API_BASE_URL}/api/v1/import-jobs/${jobId}/events${tokenQuery}`);
   const parse = (event: MessageEvent): ImportJobStatus | null => {
     try {
       return JSON.parse(event.data as string) as ImportJobStatus;
@@ -379,3 +330,66 @@ const EMPTY_FAILED: ImportJobStatus = {
   started_at: null,
   finished_at: null,
 };
+
+// ---------------------------------------------------------------------------
+// 认证（TASK-018）
+// ---------------------------------------------------------------------------
+
+export function loginApi(username: string, password: string) {
+  return request<TokenResponse>("/api/v1/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export function fetchMe(signal?: AbortSignal) {
+  return request<AuthUser>("/api/v1/auth/me", { signal });
+}
+
+// ---------------------------------------------------------------------------
+// 版本化编辑 / 发布 / 版本历史与审计（TASK-018）
+// ---------------------------------------------------------------------------
+
+export type NextActionDetails = {
+  next_action?: string;
+  item_id?: string;
+  external_xid?: string;
+  version_label?: string;
+  version_num?: number;
+  status?: string;
+  required?: string;
+  granted?: string | null;
+};
+
+export function patchItem(
+  wid: string,
+  itemId: string,
+  body: { name?: string | null; attributes?: Record<string, unknown> | null; reason?: string | null },
+) {
+  return request<ItemWriteOut>(`/api/v1/workspaces/${wid}/items/${itemId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function releaseItem(wid: string, itemId: string, reason?: string) {
+  return request<ItemWriteOut>(`/api/v1/workspaces/${wid}/items/${itemId}/release`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reason: reason ?? null }),
+  });
+}
+
+export function newItemVersion(wid: string, itemId: string, reason?: string) {
+  return request<ItemWriteOut>(`/api/v1/workspaces/${wid}/items/${itemId}/new-version`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reason: reason ?? null }),
+  });
+}
+
+export function fetchItemHistory(wid: string, itemId: string, signal?: AbortSignal) {
+  return request<ItemHistoryOut>(`/api/v1/workspaces/${wid}/items/${itemId}/history`, { signal });
+}

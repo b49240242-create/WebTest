@@ -752,7 +752,8 @@ def test_delete_workspace_cleans_target_rows_rvf_and_governance(migrated_client,
             assert remaining == 0, f"{table} still has rows for deleted workspace"
         for table in ("consistency_findings", "issue_refs", "group_members", "library_acls"):
             assert conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0, table
-        assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 1
+        # 用户为全局实体，不受 workspace 级联删除影响（TASK-018 起还有首次登录引导创建的 admin）
+        assert conn.execute("SELECT COUNT(*) FROM users WHERE username = 'tester'").fetchone()[0] == 1
         assert (
             conn.execute(
                 "SELECT COUNT(*) FROM import_jobs WHERE id = ? AND workspace_id IS NULL",

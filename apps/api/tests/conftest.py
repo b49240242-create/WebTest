@@ -67,5 +67,11 @@ def migrated_client(tmp_path, monkeypatch):
 
     app = create_app()
     with TestClient(app) as test_client:
+        # TASK-018 起业务接口要求 JWT：首次登录自动引导创建管理员 admin/admin123
+        login = test_client.post(
+            "/api/v1/auth/login", json={"username": "admin", "password": "admin123"}
+        )
+        assert login.status_code == 200, login.text
+        test_client.headers["Authorization"] = f"Bearer {login.json()['access_token']}"
         yield test_client, Path(db_file)
     get_settings.cache_clear()

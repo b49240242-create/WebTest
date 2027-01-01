@@ -31,6 +31,7 @@
 - [x] TASK-014 虚拟化结构树、动态属性面板与 RVF 提示
 - [x] TASK-016 端到端追溯图谱画布（React Flow + ELKjs：分层布局 / 类型色标 / PartType 过滤 / 点击高亮 / 小地图 / Inspector 联动）
 - [x] TASK-017 SOA 与网络拓扑全链路视图 + 联动定位（Topology & SOA 双视角，角色映射驱动，检查发现项一键跳转高亮）
+- [x] TASK-018 认证 / Library ACL、版本化编辑发布与审计日志（JWT 登录、编辑/发布/历史 Diff 抽屉；已发布对象 409 Create New Version）
 - 其余任务见 `tasks/STATUS.md`
 
 ## 本地启动（依赖 Docker Compose）
