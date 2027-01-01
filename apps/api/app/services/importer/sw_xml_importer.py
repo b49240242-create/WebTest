@@ -164,11 +164,10 @@ def _parse_int(value: Any, default: int) -> int:
 
 
 def _safe_filename_component(value: str, max_length: int = 80) -> str:
-    stripped = value.strip("._")
     cleaned = _SAFE_NAME_RE.sub("_", value).strip("._") or "item"
-    # 仅当原始值未被替换且未超长时直接使用清理结果；
-    # 发生字符替换（如 a/b 与 a_b 都会变成 a_b）时也追加原值短哈希，避免落盘撞名
-    if cleaned == stripped and len(cleaned) <= max_length:
+    # 仅当清理前后与原始值完全一致（未发生替换、未剥离首尾 . _）且未超长时直接使用；
+    # 任何字符替换（如 a/b 与 a_b 都会变成 a_b）或首尾剥离都追加原值短哈希，避免落盘撞名
+    if cleaned == value and len(cleaned) <= max_length:
         return cleaned
     suffix = hashlib.sha256(value.encode("utf-8")).hexdigest()[:12]
     return f"{cleaned[: max_length - 13]}_{suffix}"

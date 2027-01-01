@@ -532,30 +532,35 @@ async def _apply_role_mappings(
             details={"unknown": unknown},
         )
 
-    await session.execute(delete(RoleMapping).where(RoleMapping.workspace_id == workspace_id))
     now = utcnow()
-    for entry in payload.roles:
-        session.add(
-            RoleMapping(
-                id=uuid.uuid4(),
-                workspace_id=workspace_id,
-                logical_role=entry.logical_role,
-                target_sid=entry.target_sid,
-                description=entry.description,
-                created_at=now,
-                updated_at=now,
+    try:
+        await session.execute(delete(RoleMapping).where(RoleMapping.workspace_id == workspace_id))
+        for entry in payload.roles:
+            session.add(
+                RoleMapping(
+                    id=uuid.uuid4(),
+                    workspace_id=workspace_id,
+                    logical_role=entry.logical_role,
+                    target_sid=entry.target_sid,
+                    description=entry.description,
+                    created_at=now,
+                    updated_at=now,
+                )
             )
-        )
-    meta = dict(workspace.metadata_json) if isinstance(workspace.metadata_json, dict) else {}
-    profile_name = payload.profile.strip() if isinstance(payload.profile, str) else ""
-    profile_desc = payload.description.strip() if isinstance(payload.description, str) else ""
-    meta["roleMappingProfile"] = {
-        "profile": profile_name or None,
-        "description": profile_desc or None,
-        "updated_at": now.isoformat(),
-    }
-    workspace.metadata_json = meta
-    await session.commit()
+        meta = dict(workspace.metadata_json) if isinstance(workspace.metadata_json, dict) else {}
+        profile_name = payload.profile.strip() if isinstance(payload.profile, str) else ""
+        profile_desc = payload.description.strip() if isinstance(payload.description, str) else ""
+        meta["roleMappingProfile"] = {
+            "profile": profile_name or None,
+            "description": profile_desc or None,
+            "updated_at": now.isoformat(),
+        }
+        workspace.metadata_json = meta
+        await session.commit()
+    except Exception:
+        # 写事务任何一步失败都显式回滚，避免半成品映射残留到下一个请求会话
+        await session.rollback()
+        raise
 
     refreshed = await _fetch_meta_rows(session, workspace_id)
     return _build_role_profile(

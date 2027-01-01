@@ -3,12 +3,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.v1 import health, meta, workspaces
+from app.api.v1 import health, items, meta, workspaces
 
 api_router = APIRouter()
 api_router.include_router(health.router, tags=["system"])
 api_router.include_router(meta.global_router)
 api_router.include_router(meta.router)
+api_router.include_router(items.router)
 api_router.include_router(workspaces.router)
 
 __all__ = ["api_router"]
