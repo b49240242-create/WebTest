@@ -22,7 +22,7 @@
 | TASK-013 | Overview 仪表盘与异步导入弹窗（SSE 进度） | TASK-006, 007, 012 | `feat/task-009-014-batch` | Review | 指标卡 + 分布图；mode=async 导入 + SSE 进度端点 + ImportModal 告警/RVF 展示 |
 | TASK-014 | 虚拟化结构树、动态属性面板与 RVF 提示 | TASK-009, 012 | `feat/task-009-014-batch` | Review | TanStack Virtual 懒加载树；动态属性面板；rvf_binary 明确提示 |
 | TASK-015 | Configurable Grid 矩阵视图与 Excel 导出 | TASK-009, 012 | - | Todo | |
-| TASK-016 | 端到端追溯图谱画布（React Flow + ELKjs） | TASK-010, 012 | - | Todo | |
+| TASK-016 | 端到端追溯图谱画布（React Flow + ELKjs） | TASK-010, 012 | `feat/task-016-trace-graph` | Review | React Flow v13 + ELK Layered 分层布局；类型色标/PartType 过滤/点击高亮上下游/缩放+小地图/Inspector 联动/截断提示条；npm build 通过 |
 | TASK-017 | SOA 与网络拓扑全链路视图 + 联动定位 | TASK-010, 016 | - | Todo | |
 | TASK-018 | 认证/Library ACL、版本化编辑发布与审计日志 | TASK-009, 014 | - | Todo | |
 
@@ -394,3 +394,41 @@ cd apps/web && npm run build                                     # tsc + vite �
 - Explorer 左树每个类型最多列 200 个对象、每组子节点 50 个；更多请在详情页分页查看。
 - 前端未写组件级单测（仓库未配置测试框架）；以 `npm run build`（tsc 严格检查）为验收门。
 - 未在真实 PostgreSQL 上执行（本机无 PG）。
+
+### TASK-016 → Review
+
+**完成了什么**
+
+- `components/graph/elkLayout.ts`：ELK `layered` 自动布局封装（RIGHT 分层、88px 层间距、32px 节点间距、ORTHOGONAL 连线路由、自环边剔除防布局报错）；导出 `layoutGraph(nodes, edges, direction)`。
+- `components/graph/TypeNode.tsx`：自定义节点（左色条 + 类型徽标 + 名称 + external_xid，选中描边/高亮外圈/淡化透明度），内置 Left(target)/Right(source) Handle。
+- `components/graph/typeColors.ts`：16 色调色板；`assignTypeColors(sids)` 按工作区全量 ItemType 字典序分配**互不重复**颜色（修复初版哈希撞色：HARA 与 FSC 同紫）；`buildLegend()` 生成图例（类型名/颜色/数量）。
+- `components/graph/highlight.ts`：`computeReachHighlight(clickedId, edges)` 纯函数 —— 沿边正向/反向 BFS，返回需高亮的上游+下游整条路径节点与边集合。
+- `components/graph/GraphCanvas.tsx`：通用画布（可被 TASK-017 复用）——ELK 布局 + React Flow（`@xyflow/react` v13）渲染；支持 `highlightNodeIds/highlightEdgeIds`（路径边描蓝加粗、非路径节点/边淡化）、`selectedNodeId`、`typeColors`、`onNodeClick/onPaneClick`；`Controls`（缩放/自适应）+ `MiniMap`（按节点类型色着色）+ `Background` 点阵；布局未就绪显示「计算 ELK 分层布局…」。
+- `pages/TraceGraph.tsx`：
+  - 起点选择器：搜索（名称/External ID）下拉结果选择；支持 URL `?start=<itemId>` 直接定位（供 TASK-017 从检查报告跳转）；
+  - 工具栏：方向（out/in/both）、最大跳数 1–12、节点上限（5–500，低值可触发截断验收）；
+  - PartType 过滤 chips（来自 `meta-dictionary` 的 part_types，多选作白名单传给 trace 的 `edge_sids.include`）；
+  - 截断提示条（`role="alert"` 琥珀色）：`truncated=true` 时显示于画布顶部，附后端 warnings；
+  - 图例（实际出现的类型）；点击节点高亮上下游整条路径并联动右侧 Inspector（复用 `Inspector` 组件，其内点击上下游对象亦可反向高亮图中节点）；点击空白取消高亮；再次点击同节点取消；
+  - 路由 `/trace` + TopBar「Trace」导航；`App.tsx` 改为 `React.lazy` 懒加载 Trace 页（elkjs 体积大，主包 438KB，图谱 chunk 独立加载）。
+- 依赖：`@xyflow/react@^13`、`elkjs@^0.12`。
+
+**验收对照**
+
+- `truncated: true` → 画布顶部明显提示条 ✓（实测：HARA 起点 `max_nodes=5` 返回 `truncated=true` + warning「Graph expansion reached 11 nodes; truncated to the first 5 by depth.」）。
+- 从 HARA 点击 → 高亮至对应 SG、FSC、FSR、ECU ✓（用真实 trace 响应 11 节点/12 边实测 `computeReachHighlight`：点击 HARA 高亮 11/11 节点、12/12 边，覆盖 HARA/SG/FSC/FSR/ECU 五类；点击 ECU 高亮其 6 个上游节点）。
+- ELK 实测（真实 HARA trace 数据）：分层 x = 24:HARA | 320:SG×2 | 616:FSC×2 | 912:FSR×4 | 1208:ECU×2，无回边。
+
+**测试与验证**
+
+```bash
+cd apps/web && npm run build     # tsc 严格 + vite 通过（TraceGraph 独立 chunk）
+```
+
+- 前端无单测框架：纯逻辑（布局/高亮/色标）用 `node --experimental-strip-types` 直接导入 TS 模块 + 真实 trace JSON 实测；模块可转换性经运行中 Vite dev server `200` 验证。
+
+**未覆盖 / 边界**
+
+- 布局为全量重算（trace 结果变化时），节点 >300 时 ELK 计算耗时上升；后端 `max_nodes` 上限 5000，前端默认 500。
+- 边标签（PartType 名称）暂未显示在连线上（通过工具栏 chips 过滤）。
+- 图谱无拖拽节点（ELK 布局为权威坐标）；可直接复用 `GraphCanvas` 接入 TASK-017。

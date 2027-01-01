@@ -13,6 +13,7 @@ import { useWorkspaceStore } from "@/stores/appStore";
 const NAV_ITEMS = [
   { to: "/overview", label: "Overview", hint: "概览仪表盘" },
   { to: "/explorer", label: "Explorer", hint: "结构树与详情" },
+  { to: "/trace", label: "Trace", hint: "端到端追溯图谱" },
   { to: "/checks", label: "Checks", hint: "一致性检查" },
 ];
 
