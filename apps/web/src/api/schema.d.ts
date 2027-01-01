@@ -399,6 +399,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/export/excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grid 矩阵导出 .xlsx（样式化表头 + 自动筛选 + Metadata 来源工作表） */
+        post: operations["export_excel_api_v1_workspaces__workspace_id__export_excel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 视图配置列表（可按 view_type 过滤，grid/graph/chart/check） */
+        get: operations["list_views_api_v1_workspaces__workspace_id__views_get"];
+        put?: never;
+        /** 保存视图配置 */
+        post: operations["create_view_api_v1_workspaces__workspace_id__views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/views/{view_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 删除视图配置 */
+        delete: operations["delete_view_api_v1_workspaces__workspace_id__views__view_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/import/sqlite": {
         parameters: {
             query?: never;
@@ -1034,6 +1086,42 @@ export interface components {
             import_job_status: string[];
         };
         /**
+         * ExcelExportRequest
+         * @description 导出请求：行过滤条件 + 列配置。
+         */
+        ExcelExportRequest: {
+            /** Q */
+            q?: string | null;
+            /** Item Type Sid */
+            item_type_sid?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Columns */
+            columns: components["schemas"]["ExportColumnSpec"][];
+            /**
+             * Max Rows
+             * @default 5000
+             */
+            max_rows: number;
+        };
+        /**
+         * ExportColumnSpec
+         * @description 单列定义：kind 决定取值来源，key 为字段名或属性 SID。
+         */
+        ExportColumnSpec: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "field" | "attribute" | "count";
+            /** Key */
+            key: string;
+            /** Header */
+            header?: string | null;
+        };
+        /**
          * ExportConfigInfo
          * @description XML ``<ExportConfig>`` 内容（值缺失时为 null）。
          */
@@ -1345,6 +1433,14 @@ export interface components {
             desc_format: string;
             /** Library Name */
             library_name?: string | null;
+            /** Attributes */
+            attributes?: {
+                [key: string]: string;
+            } | null;
+            /** Outgoing Total */
+            outgoing_total?: number | null;
+            /** Incoming Total */
+            incoming_total?: number | null;
         };
         /** ItemTypeListResponse */
         ItemTypeListResponse: {
@@ -2016,6 +2112,53 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** ViewConfigCreate */
+        ViewConfigCreate: {
+            /** Name */
+            name: string;
+            /**
+             * View Type
+             * @enum {string}
+             */
+            view_type: "grid" | "graph" | "chart" | "check";
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Is Shared
+             * @default false
+             */
+            is_shared: boolean;
+        };
+        /** ViewConfigListResponse */
+        ViewConfigListResponse: {
+            /** Items */
+            items: components["schemas"]["ViewConfigOut"][];
+            /** Total */
+            total: number;
+        };
+        /** ViewConfigOut */
+        ViewConfigOut: {
+            /** Id */
+            id: string;
+            /** Workspace Id */
+            workspace_id: string;
+            /** Name */
+            name: string;
+            /** View Type */
+            view_type: string;
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Is Shared */
+            is_shared: boolean;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /** WorkspaceCounts */
         WorkspaceCounts: {
@@ -2778,6 +2921,8 @@ export interface operations {
                 /** @description 页大小（1..200） */
                 limit?: number;
                 offset?: number;
+                /** @description Grid 矩阵模式：附带属性值与上下行边计数 */
+                include_counts?: boolean;
             };
             header?: never;
             path: {
@@ -3163,6 +3308,140 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_excel_api_v1_workspaces__workspace_id__export_excel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExcelExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_views_api_v1_workspaces__workspace_id__views_get: {
+        parameters: {
+            query?: {
+                view_type?: string | null;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewConfigListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_view_api_v1_workspaces__workspace_id__views_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ViewConfigCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewConfigOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_view_api_v1_workspaces__workspace_id__views__view_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

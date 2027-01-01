@@ -23,6 +23,9 @@ export type RulePackOut = Schemas["RulePackOut"];
 export type ImportSummary = Schemas["ImportSummary"];
 export type XmlImportSummary = Schemas["XmlImportSummary"];
 export type RoleMappingProfileOut = Schemas["RoleMappingProfileOut"];
+export type ViewConfigOut = Schemas["ViewConfigOut"];
+export type ViewConfigListResponse = Schemas["ViewConfigListResponse"];
+export type ExportColumnSpec = Schemas["ExportColumnSpec"];
 
 import { API_BASE_URL, ApiError } from "@/api/client";
 
@@ -107,10 +110,17 @@ export function fetchMetaDictionary(wid: string, signal?: AbortSignal) {
 
 export function searchItems(
   wid: string,
-  params: { q?: string; item_type_sid?: string; status?: string; limit?: number; offset?: number },
+  params: {
+    q?: string;
+    item_type_sid?: string;
+    status?: string;
+    limit?: number;
+    offset?: number;
+    include_counts?: boolean;
+  },
   signal?: AbortSignal,
 ) {
-  return request<ItemSearchOut>(`/api/v1/workspaces/${wid}/items${qs(params)}`, { signal });
+  return request<ItemSearchOut>(`/api/v1/workspaces/${wid}/items${qs(params as Record<string, string | number | undefined>)}`, { signal });
 }
 
 export function fetchItemDetail(wid: string, itemId: string, signal?: AbortSignal) {
@@ -171,6 +181,80 @@ export function runChecks(
 
 export function fetchCheckRun(wid: string, runId: string, signal?: AbortSignal) {
   return request<CheckRunDetailOut>(`/api/v1/workspaces/${wid}/checks/runs/${runId}`, { signal });
+}
+
+// ---------------------------------------------------------------------------
+// Grid：视图配置 + Excel 导出（TASK-015）
+// ---------------------------------------------------------------------------
+
+export function fetchViewConfigs(
+  wid: string,
+  params: { view_type?: string } = {},
+  signal?: AbortSignal,
+) {
+  return request<ViewConfigListResponse>(`/api/v1/workspaces/${wid}/views${qs(params)}`, { signal });
+}
+
+export function createViewConfig(
+  wid: string,
+  body: { name: string; view_type: string; config: Record<string, unknown>; is_shared?: boolean },
+  signal?: AbortSignal,
+) {
+  return request<ViewConfigOut>(`/api/v1/workspaces/${wid}/views`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+}
+
+export function deleteViewConfig(wid: string, viewId: string, signal?: AbortSignal) {
+  return request<void>(`/api/v1/workspaces/${wid}/views/${viewId}`, { method: "DELETE", signal });
+}
+
+/** POST 导出请求 → 下载 .xlsx（blob，非 JSON）。 */
+export async function exportGridExcel(
+  wid: string,
+  body: {
+    q?: string | null;
+    item_type_sid?: string | null;
+    status?: string | null;
+    title?: string;
+    columns: ExportColumnSpec[];
+  },
+): Promise<{ filename: string; blob: Blob }> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/api/v1/workspaces/${wid}/export/excel`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, "导出失败：无法连接后端服务。");
+  }
+  if (!response.ok) {
+    let code = "http_error";
+    let message = `导出失败：HTTP ${response.status}`;
+    try {
+      const payload = (await response.json()) as { error?: { code: string; message: string } };
+      if (payload?.error) {
+        code = payload.error.code;
+        message = payload.error.message;
+      }
+    } catch {
+      /* ignore */
+    }
+    throw new ApiResponseError(response.status, code, message);
+  }
+  const blob = await response.blob();
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const star = /filename\*=UTF-8''([^;]+)/.exec(disposition);
+  const plain = /filename="?([^";]+)"?/.exec(disposition);
+  let filename = "webtest-export.xlsx";
+  if (star) filename = decodeURIComponent(star[1]);
+  else if (plain) filename = plain[1];
+  return { filename, blob };
 }
 
 // ---------------------------------------------------------------------------

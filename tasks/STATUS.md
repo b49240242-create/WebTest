@@ -14,14 +14,14 @@
 | TASK-005 | 脱敏合成测试夹具生成脚本（`synthetic_demo`） | TASK-004 | `feat/task-005-synthetic-fixtures` | Done | PR #5，squash 合并 main `ab617be` |
 | TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | `feat/task-006-sqlite-importer` | Done | PR #6，squash 合并 main `af45058` |
 | TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | `feat/task-007-xml-importer` | Done | PR #7，squash 合并 main `d4c5ba0` |
-| TASK-008 | Workspace / 元模型 / 角色映射 API | TASK-004 | `feat/task-008-meta-workspace-api` | Review | Workspace 列表/详情/删除 + 元模型 summary/dictionary/类型字典 + 角色映射 GET/PUT/JSON 上传；pytest 43 passed |
-| TASK-009 | Item / 树懒加载 / 反向引用 / 模糊搜索 API | TASK-004, 008 | `feat/task-009-014-batch` | Review | items 搜索/详情/children/references API；含 PR #8 两条复审建议修复 |
-| TASK-010 | 多跳追溯与路径查询引擎（递归 CTE + 防环） | TASK-009 | `feat/task-009-014-batch` | Review | trace（递归 CTE 防环）+ path（BFS）；白/黑名单、max_depth 上限 12、max_nodes 截断 |
-| TASK-011 | 一致性检查引擎与预置规则包 | TASK-008, 009 | `feat/task-009-014-batch` | Review | 6 条预置规则，结果持久化 consistency_runs/findings；注入缺陷逐规则检出 |
-| TASK-012 | 前端三栏工作台壳体、ErrorBoundary 与路由 | TASK-003 | `feat/task-009-014-batch` | Review | TopBar（Workspace 切换/Ctrl+K/导入）+ 可拖拽三栏 + ErrorBoundary/Loading/Empty |
-| TASK-013 | Overview 仪表盘与异步导入弹窗（SSE 进度） | TASK-006, 007, 012 | `feat/task-009-014-batch` | Review | 指标卡 + 分布图；mode=async 导入 + SSE 进度端点 + ImportModal 告警/RVF 展示 |
-| TASK-014 | 虚拟化结构树、动态属性面板与 RVF 提示 | TASK-009, 012 | `feat/task-009-014-batch` | Review | TanStack Virtual 懒加载树；动态属性面板；rvf_binary 明确提示 |
-| TASK-015 | Configurable Grid 矩阵视图与 Excel 导出 | TASK-009, 012 | - | Todo | |
+| TASK-008 | Workspace / 元模型 / 角色映射 API | TASK-004 | `feat/task-008-meta-workspace-api` | Done | PR #8，squash 合并 main `eaa300f`（含两条复审建议修复） |
+| TASK-009 | Item / 树懒加载 / 反向引用 / 模糊搜索 API | TASK-004, 008 | `feat/task-009-014-batch` | Done | PR #9，squash 合并 main `b3aff7a`（批次 009~014）；items 搜索/详情/children/references API |
+| TASK-010 | 多跳追溯与路径查询引擎（递归 CTE + 防环） | TASK-009 | `feat/task-009-014-batch` | Done | PR #9（批次 009~014）；trace（递归 CTE 防环）+ path（BFS）；白/黑名单、max_depth 上限 12、max_nodes 截断 |
+| TASK-011 | 一致性检查引擎与预置规则包 | TASK-008, 009 | `feat/task-009-014-batch` | Done | PR #9（批次 009~014）；6 条预置规则，结果持久化 consistency_runs/findings |
+| TASK-012 | 前端三栏工作台壳体、ErrorBoundary 与路由 | TASK-003 | `feat/task-009-014-batch` | Done | PR #9（批次 009~014）；TopBar（Workspace 切换/Ctrl+K/导入）+ 可拖拽三栏 |
+| TASK-013 | Overview 仪表盘与异步导入弹窗（SSE 进度） | TASK-006, 007, 012 | `feat/task-009-014-batch` | Done | PR #9（批次 009~014）；指标卡 + 分布图；mode=async 导入 + SSE 进度端点 |
+| TASK-014 | 虚拟化结构树、动态属性面板与 RVF 提示 | TASK-009, 012 | `feat/task-009-014-batch` | Done | PR #9（批次 009~014）；TanStack Virtual 懒加载树；动态属性面板；rvf_binary 提示 |
+| TASK-015 | Configurable Grid 矩阵视图与 Excel 导出 | TASK-009, 012 | `feat/task-015-grid-export` | Review | TanStack Table 可配置列矩阵 + `POST /workspaces/{wid}/export/excel`（样式表头/自动筛选/Metadata 工作表）+ 视图配置 CRUD；pytest 65 passed |
 | TASK-016 | 端到端追溯图谱画布（React Flow + ELKjs） | TASK-010, 012 | - | Todo | |
 | TASK-017 | SOA 与网络拓扑全链路视图 + 联动定位 | TASK-010, 016 | - | Todo | |
 | TASK-018 | 认证/Library ACL、版本化编辑发布与审计日志 | TASK-009, 014 | - | Todo | |
@@ -394,3 +394,40 @@ cd apps/web && npm run build                                     # tsc + vite �
 - Explorer 左树每个类型最多列 200 个对象、每组子节点 50 个；更多请在详情页分页查看。
 - 前端未写组件级单测（仓库未配置测试框架）；以 `npm run build`（tsc 严格检查）为验收门。
 - 未在真实 PostgreSQL 上执行（本机无 PG）。
+
+### TASK-015 → Review
+
+**完成了什么**
+
+- 后端 `app/api/v1/exports.py`：`POST /workspaces/{workspace_id}/export/excel`，请求体 `{q, item_type_sid, status, title, columns[], max_rows}`。列配置三种 kind：
+  - `field`：白名单字段（external_xid / item_type_sid / name / version_label / version_num / status / is_latest / library_name / desc_format / updated_at），非法 key 422；
+  - `attribute`：按 SID 取 item.attributes（item_type_sid 给定时校验绑定关系，未绑定 → 200 + Metadata 告警）；
+  - `count`：outgoing_total / incoming_total（两次聚合查询，非 N+1）。
+- 后端 `app/services/export/excel_exporter.py`：openpyxl 生成 .xlsx —— Sheet「Items」样式化表头（加粗/深底白字/边框/列宽自适应）、`auto_filter`（自动筛选）、冻结首行；Sheet「Metadata」来源元数据（title/workspace/时间戳/过滤条件/列清单/Row Count/Truncated/Warnings）。
+- `app/api/v1/views.py`：视图配置 CRUD（复用既有 `view_configs` 表，无需迁移）——`GET/POST /workspaces/{wid}/views`（view_type 过滤 grid/graph/chart/check）、`DELETE /views/{view_id}`；config 上限 64KiB。
+- items 列表接口新增 `include_counts=true`：一次返回字符串化 attributes + 出/入边计数（当前页两次聚合），Grid 矩阵免 N+1。
+- 前端 `pages/GridView.tsx`（TanStack Table v8）：
+  - 工具栏：ItemType / Status / 名称筛选 + 已保存视图加载 + 视图保存/删除 + 列显隐面板（含属性列，选中类型时来自元模型绑定属性）+ 导出按钮；
+  - 表头点击排序（TanStack sorting）；`POST /export/excel` 下载 blob（解析 Content-Disposition 文件名）；
+  - 路由 `/grid` + TopBar「Grid」导航。
+- 依赖：后端 `openpyxl>=3.1`、前端 `@tanstack/react-table@^8`；`schema.d.ts` 已重新生成。
+
+**验收对照**
+
+- 导出的 .xlsx 包含表头样式（font.bold + fill 1F2937）、`auto_filter.ref`（如 `A1:F7`）与来源元数据工作表（Metadata）✓（test_export_api.py 逐项断言）。
+- 空结果仍产出合法工作簿（仅表头 + Metadata Row Count=0）✓；截断（>max_rows）时 Metadata 写 Truncated=true + Warning ✓。
+
+**测试与验证**
+
+```bash
+cd apps/api && .venv/Scripts/python -m pytest    # 65 passed（新增 5 export + 2 views）
+cd apps/web && npm run build                     # tsc + vite 通过
+```
+
+测试分布：4 health + 6 migrations + 4 fixtures + 15 sqlite + 10 xml + 6 meta/workspace + 5 items + 4 query + 4 checks + 5 export + 2 views。
+
+**未覆盖 / 边界**
+
+- items 列表 include_counts 上限仍为 limit=200/页；导出上限 max_rows=5000（截断告警写入 Metadata）。
+- Grid 未做服务端分页表格（一次取 200 行客户端排序）；更大数据量留待需要时升级。
+- 属性列仅支持标量值（bool/str/int/float），复合 JSON 值 str() 展示。
