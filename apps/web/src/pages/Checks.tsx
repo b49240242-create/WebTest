@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { PlayCircle } from "lucide-react";
+import { Crosshair, PlayCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import { fetchCheckRun, fetchCheckRules, fetchCheckRuns, runChecks } from "@/api/api";
 import { Empty, ErrorPanel, Loading } from "@/components/common/States";
@@ -31,6 +32,7 @@ const SEVERITY_BADGE: Record<string, string> = {
 
 function ChecksSection() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const workspaceId = useWorkspaceStore((state) => state.currentWorkspaceId);
   const [configText, setConfigText] = useState(DEFAULT_CONFIG);
   const [running, setRunning] = useState(false);
@@ -155,6 +157,7 @@ function ChecksSection() {
                     <th className="px-2 py-1.5">级别</th>
                     <th className="px-2 py-1.5">对象</th>
                     <th className="px-2 py-1.5">说明</th>
+                    <th className="px-2 py-1.5">定位</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -173,6 +176,23 @@ function ChecksSection() {
                         <div className="max-w-md break-all">{finding.message}</div>
                         {finding.suggestion && (
                           <div className="mt-0.5 text-[11px] text-muted-foreground/80">建议：{finding.suggestion}</div>
+                        )}
+                      </td>
+                      <td className="px-2 py-1.5">
+                        {finding.target_type === "item" && finding.target_id ? (
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/topology?item=${finding.target_id}`)}
+                            title="在 Topology & SOA 视角中高亮该问题节点"
+                            className="inline-flex items-center gap-1 whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] text-primary hover:bg-primary/5"
+                          >
+                            <Crosshair className="size-3" />
+                            图谱定位
+                          </button>
+                        ) : (
+                          <span className="text-[10px] text-muted-foreground/60" title="边级发现（没有对应的对象节点）">
+                            —
+                          </span>
                         )}
                       </td>
                     </tr>

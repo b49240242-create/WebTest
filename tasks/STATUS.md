@@ -23,7 +23,7 @@
 | TASK-014 | 虚拟化结构树、动态属性面板与 RVF 提示 | TASK-009, 012 | `feat/task-009-014-batch` | Review | TanStack Virtual 懒加载树；动态属性面板；rvf_binary 明确提示 |
 | TASK-015 | Configurable Grid 矩阵视图与 Excel 导出 | TASK-009, 012 | - | Todo | |
 | TASK-016 | 端到端追溯图谱画布（React Flow + ELKjs） | TASK-010, 012 | `feat/task-016-trace-graph` | Review | React Flow v13 + ELK Layered 分层布局；类型色标/PartType 过滤/点击高亮上下游/缩放+小地图/Inspector 联动/截断提示条；npm build 通过 |
-| TASK-017 | SOA 与网络拓扑全链路视图 + 联动定位 | TASK-010, 016 | - | Todo | |
+| TASK-017 | SOA 与网络拓扑全链路视图 + 联动定位 | TASK-010, 014, 016 | `feat/task-017-topology-soa` | Review | 角色驱动 Topology & SOA 双视角（复用 GraphCanvas）；未配置角色引导面板；Checks 发现项一键跳转高亮；无写死 SID；npm build 通过 |
 | TASK-018 | 认证/Library ACL、版本化编辑发布与审计日志 | TASK-009, 014 | - | Todo | |
 
 ## 交接记录
@@ -432,3 +432,36 @@ cd apps/web && npm run build     # tsc 严格 + vite 通过（TraceGraph 独立 
 - 布局为全量重算（trace 结果变化时），节点 >300 时 ELK 计算耗时上升；后端 `max_nodes` 上限 5000，前端默认 500。
 - 边标签（PartType 名称）暂未显示在连线上（通过工具栏 chips 过滤）。
 - 图谱无拖拽节点（ELK 布局为权威坐标）；可直接复用 `GraphCanvas` 接入 TASK-017。
+
+### TASK-017 → Review
+
+**完成了什么**
+
+- 前端 `pages/TopologyView.tsx`（路由 `/topology`，`React.lazy` 懒加载，与 Trace 共用图谱 chunk）：角色驱动的两个专题视角，**无任何写死 SID**，全部通过当前 Workspace 的 `role_mappings`（`logical_role → target_sid`）解析：
+  - 「服务定义 → 设计 → 部署」：阶段逻辑角色 `SOA_Service` / `SOA_Interface` / `SOA_Endpoint`；
+  - 「Controller → Endpoint → VLAN → Connector」：阶段逻辑角色 `Controller` / `SOA_Endpoint` / `VLAN` / `Connector`。
+- 数据装配：按阶段映射到的 ItemType 逐类 `GET /items?item_type_sid=`（每类 ≤200），再逐对象 `GET /items/{id}/children` 组装阶段间连线（只保留两端都在视图对象集合内的边）；带上限（250 对象）与截断告警。
+- 复用 `components/graph/GraphCanvas`（ELK 布局/缩放/小地图）、`computeReachHighlight`（点击节点高亮上下游路径）、`assignTypeColors`/`buildLegend`，右侧 `Inspector` 联动。
+- **未配置角色引导面板**：任一阶段角色未映射 / 映射目标不是有效 ItemType 时，不显示空白画布而展示引导面板 —— 视角所需的全部阶段角色与当前映射状态表、缺失角色说明、两种配置方式（`PUT /meta/role-mappings` 请求体示例 / `POST /meta/role-mappings/import` 上传 roles.json）；若部分阶段已配置，提供「仅查看已配置阶段」按钮降级查看。
+- **Checks 联动定位**：`pages/Checks.tsx` 发现项表新增「定位」列 —— 对 `target_type="item"` 的发现（如 `trace_chain_broken` / `topology_unbound`）点击「图谱定位」→ `/topology?item=<id>`；TopologyView 读取目标对象类型，自动切换到包含该类型的视角、选中该节点并高亮其上下游路径、顶部显示定位来源提示。若目标对象不在任一拓扑视角角色范围内（如安全链 FSR/ECU），展示引导面板并提供「在追溯图谱中查看」按钮（`/trace?start=<id>`）。
+- 路由 `/topology` + TopBar「Topology」导航。
+
+**验收对照**
+
+- 无写死 SID：TopologyView 仅出现逻辑角色名（`SOA_Service` / `Controller` 等 role_mappings 键）与阶段展示文案，不含任何 ItemType SID（扫描确认）。
+- 未配置角色 → 引导配置面板：Synthetic Demo 的 roles.json 有 10 个角色，缺 `Connector` → 切到网络拓扑视角即显示引导面板（逐阶段列出映射状态 + 配置示例），而非空白页；SOA 视角三角色齐全 → 正常渲染。
+- 真实数据实测：SOA 视角 12 节点（SVC 3 + IFC 4 + EP 5）/ 9 边（PT_SVC_IFC 4 + PT_IFC_EP 5）；网络视角忽略缺失 Connector 后 11 节点（EP 5 + VLAN 3 + CTRL 3）/ 8 边（PT_EP_VLAN 5 + PT_VLAN_CTRL 3）。
+- 检查跳转实测：构造 `topology_unbound` 发现 5 条，target_type=item、target_id 为 EP 对象 ID → 导航 `/topology?item=<id>` 自动落到 SOA 视角「部署」阶段并高亮该 EP。
+
+**测试与验证**
+
+```bash
+cd apps/web && npm run build      # tsc 严格 + vite 通过（TopologyView 独立 13.7KB chunk）
+```
+- 逻辑验证：用真实 API 数据脚本模拟数据装配（节点/边计数如上）；Vite dev server 模块转换 200；Checks 发现项目标类型经真实 checks run 确认。
+
+**未覆盖 / 边界**
+
+- 拓扑视角每类型最多加载 200 个对象、视图总计 250 个（超出有告警）；超大数据量场景需要后端子图接口优化。
+- 网络视角因 demo 角色映射缺 `Connector`，需点「仅查看已配置阶段」或补映射后才能看图。
+- 分支基于 `feat/task-016-trace-graph`（需要 GraphCanvas 等图谱组件），PR 目标分支为 TASK-016 分支。
