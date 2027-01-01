@@ -9,13 +9,14 @@ from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
+from fastapi.responses import JSONResponse
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.meta import get_workspace_or_404
 from app.core.config import Settings, get_settings
-from app.core.db import get_db_session
+from app.core.db import get_db_session, get_session_factory
 from app.core.exceptions import AppError
 from app.models import (
     AuditLog,
@@ -50,6 +51,7 @@ from app.schemas.workspaces import (
     WorkspaceListResponse,
     WorkspaceSummary,
 )
+from app.models.enums import ImportJobStatus
 from app.services.importer.sqlite_importer import (
     ALLOWED_EXTENSIONS,
     SnapshotImportError,
@@ -134,6 +136,100 @@ async def _save_upload(file: UploadFile, settings: Settings, safe_name: str) -> 
     return destination
 
 
+
+
+# --------------------------------------------------------------------------- #
+# 异步导入（TASK-013）：mode=async 预创建 PENDING 作业，后台线程执行并回写进度
+# --------------------------------------------------------------------------- #
+
+
+def datetime_now_utc():
+    from datetime import datetime, timezone
+
+    return datetime.now(timezone.utc)
+
+
+def _run_async_import(
+    kind: str,
+    source_path: Path,
+    original_filename: str,
+    database_url: str,
+    job_id: uuid.UUID,
+    data_dir: str,
+    workspace_name: str | None,
+) -> None:
+    """后台线程：执行导入并镜像进度到预创建的 import_jobs 行。"""
+    import time as _time
+    from datetime import datetime, timezone
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+
+    engine = create_engine(database_url, future=True)
+    SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+    logger.info("async import %s started (job=%s)", kind, job_id)
+    started = datetime.now(timezone.utc)
+
+    def cb(progress: int, table: str) -> None:
+        try:
+            with SessionLocal() as session:
+                job = session.get(ImportJob, job_id)
+                if job is not None:
+                    job.status = ImportJobStatus.RUNNING
+                    job.progress = max(0, min(int(progress), 99))
+                    job.stats_json = {"current_table": table}
+                    session.commit()
+        except Exception:  # noqa: BLE001 - 进度回写失败不影响导入本身
+            logger.exception("async import progress writeback failed (job=%s)", job_id)
+
+    error: str | None = None
+    summary: dict | None = None
+    try:
+        if kind == "sqlite":
+            summary = import_sqlite_snapshot(
+                source_path=source_path,
+                original_filename=original_filename,
+                database_url=database_url,
+                workspace_name=workspace_name,
+                progress_callback=cb,
+            )
+        else:
+            summary = import_model_exchange_xml(
+                source_path=source_path,
+                original_filename=original_filename,
+                database_url=database_url,
+                workspace_name=workspace_name,
+                rvf_store_dir=Path(data_dir) / "rvf",
+                progress_callback=cb,
+            )
+    except Exception as exc:  # noqa: BLE001 - 任何失败都镜像到预创建作业
+        error = str(exc)
+        logger.exception("async import %s failed (job=%s)", kind, job_id)
+
+    try:
+        with SessionLocal() as session:
+            job = session.get(ImportJob, job_id)
+            if job is not None:
+                if summary is not None:
+                    job.status = ImportJobStatus.SUCCEEDED
+                    job.progress = 100
+                    job.workspace_id = uuid.UUID(str(summary.get("workspace_id")))
+                    job.stats_json = summary
+                    job.warnings_json = list(summary.get("warnings") or [])
+                else:
+                    job.status = ImportJobStatus.FAILED
+                    job.error_message = (error or "unknown error")[:2000]
+                job.finished_at = datetime.now(timezone.utc)
+                session.commit()
+            if summary is None:
+                # 失败时清理上传文件；成功时保留（与同步模式行为一致）
+                source_path.unlink(missing_ok=True)
+    except Exception:  # noqa: BLE001
+        logger.exception("async import finalization failed (job=%s)", job_id)
+    finally:
+        engine.dispose()
+
+
 @router.post(
     "/import/sqlite",
     response_model=ImportSummary,
@@ -161,12 +257,45 @@ async def import_sqlite(
         description="可选 Adapter 映射 JSON：{tables:{逻辑表:源表}, columns:{逻辑表:{逻辑列:源列}}}",
     ),
     workspace_name: str | None = Form(default=None, description="可选覆盖 workspace 名称"),
-) -> ImportSummary:
+    mode: str = Form(default="sync", description="sync（默认，同步返回摘要）或 async（返回 job_id，用 SSE 订阅进度）"),
+) -> ImportSummary | JSONResponse:
     settings = get_settings()
     safe_name = _validate_filename(file.filename)
     adapter_config = _parse_adapter_config(adapter)
 
     saved_path = await _save_upload(file, settings, safe_name)
+    if mode == "async":
+        job_id = uuid.uuid4()
+        factory = get_session_factory()
+        async with factory() as db:
+            db.add(
+                ImportJob(
+                    id=job_id,
+                    source_type=SourceType.SQLITE,
+                    filename=safe_name,
+                    status=ImportJobStatus.PENDING,
+                    progress=0,
+                    started_at=datetime_now_utc(),
+                )
+            )
+            await db.commit()
+        import threading
+
+        threading.Thread(
+            target=_run_async_import,
+            args=("sqlite", saved_path, safe_name, settings.sync_database_url, job_id, settings.data_dir, workspace_name),
+            daemon=True,
+        ).start()
+        return JSONResponse(
+            status_code=202,
+            content={
+                "job_id": str(job_id),
+                "status": "pending",
+                "mode": "async",
+                "filename": safe_name,
+                "events_url": f"{settings.api_v1_prefix}/import-jobs/{job_id}/events",
+            },
+        )
     try:
         summary = await run_in_threadpool(
             import_sqlite_snapshot,
@@ -212,10 +341,43 @@ async def import_xml(
     response: Response,
     file: UploadFile = File(..., description="ModelExchange XML 文件（.xml）"),
     workspace_name: str | None = Form(default=None, description="可选覆盖 workspace 名称"),
-) -> XmlImportSummary:
+    mode: str = Form(default="sync", description="sync（默认，同步返回摘要）或 async（返回 job_id，用 SSE 订阅进度）"),
+) -> XmlImportSummary | JSONResponse:
     settings = get_settings()
     safe_name = _validate_filename(file.filename, ALLOWED_XML_EXTENSIONS)
     saved_path = await _save_upload(file, settings, safe_name)
+    if mode == "async":
+        job_id = uuid.uuid4()
+        factory = get_session_factory()
+        async with factory() as db:
+            db.add(
+                ImportJob(
+                    id=job_id,
+                    source_type=SourceType.XML,
+                    filename=safe_name,
+                    status=ImportJobStatus.PENDING,
+                    progress=0,
+                    started_at=datetime_now_utc(),
+                )
+            )
+            await db.commit()
+        import threading
+
+        threading.Thread(
+            target=_run_async_import,
+            args=("xml", saved_path, safe_name, settings.sync_database_url, job_id, settings.data_dir, workspace_name),
+            daemon=True,
+        ).start()
+        return JSONResponse(
+            status_code=202,
+            content={
+                "job_id": str(job_id),
+                "status": "pending",
+                "mode": "async",
+                "filename": safe_name,
+                "events_url": f"{settings.api_v1_prefix}/import-jobs/{job_id}/events",
+            },
+        )
     try:
         summary = await run_in_threadpool(
             import_model_exchange_xml,

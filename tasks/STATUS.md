@@ -15,12 +15,12 @@
 | TASK-006 | SQLite 快照只读导入器与 Schema 探测 | TASK-004, 005 | `feat/task-006-sqlite-importer` | Done | PR #6，squash 合并 main `af45058` |
 | TASK-007 | ModelExchange XML 流式导入器（含 RVF 告警标记） | TASK-004, 005 | `feat/task-007-xml-importer` | Done | PR #7，squash 合并 main `d4c5ba0` |
 | TASK-008 | Workspace / 元模型 / 角色映射 API | TASK-004 | `feat/task-008-meta-workspace-api` | Review | Workspace 列表/详情/删除 + 元模型 summary/dictionary/类型字典 + 角色映射 GET/PUT/JSON 上传；pytest 43 passed |
-| TASK-009 | Item / 树懒加载 / 反向引用 / 模糊搜索 API | TASK-004, 008 | - | Todo | |
-| TASK-010 | 多跳追溯与路径查询引擎（递归 CTE + 防环） | TASK-009 | - | Todo | |
-| TASK-011 | 一致性检查引擎与预置规则包 | TASK-008, 009 | - | Todo | |
-| TASK-012 | 前端三栏工作台壳体、ErrorBoundary 与路由 | TASK-003 | - | Todo | |
-| TASK-013 | Overview 仪表盘与异步导入弹窗（SSE 进度） | TASK-006, 007, 012 | - | Todo | |
-| TASK-014 | 虚拟化结构树、动态属性面板与 RVF 提示 | TASK-009, 012 | - | Todo | |
+| TASK-009 | Item / 树懒加载 / 反向引用 / 模糊搜索 API | TASK-004, 008 | `feat/task-009-014-batch` | Review | items 搜索/详情/children/references API；含 PR #8 两条复审建议修复 |
+| TASK-010 | 多跳追溯与路径查询引擎（递归 CTE + 防环） | TASK-009 | `feat/task-009-014-batch` | Review | trace（递归 CTE 防环）+ path（BFS）；白/黑名单、max_depth 上限 12、max_nodes 截断 |
+| TASK-011 | 一致性检查引擎与预置规则包 | TASK-008, 009 | `feat/task-009-014-batch` | Review | 6 条预置规则，结果持久化 consistency_runs/findings；注入缺陷逐规则检出 |
+| TASK-012 | 前端三栏工作台壳体、ErrorBoundary 与路由 | TASK-003 | `feat/task-009-014-batch` | Review | TopBar（Workspace 切换/Ctrl+K/导入）+ 可拖拽三栏 + ErrorBoundary/Loading/Empty |
+| TASK-013 | Overview 仪表盘与异步导入弹窗（SSE 进度） | TASK-006, 007, 012 | `feat/task-009-014-batch` | Review | 指标卡 + 分布图；mode=async 导入 + SSE 进度端点 + ImportModal 告警/RVF 展示 |
+| TASK-014 | 虚拟化结构树、动态属性面板与 RVF 提示 | TASK-009, 012 | `feat/task-009-014-batch` | Review | TanStack Virtual 懒加载树；动态属性面板；rvf_binary 明确提示 |
 | TASK-015 | Configurable Grid 矩阵视图与 Excel 导出 | TASK-009, 012 | - | Todo | |
 | TASK-016 | 端到端追溯图谱画布（React Flow + ELKjs） | TASK-010, 012 | - | Todo | |
 | TASK-017 | SOA 与网络拓扑全链路视图 + 联动定位 | TASK-010, 016 | - | Todo | |
@@ -330,3 +330,67 @@ cd apps/api
 # curl -X PUT -H "Content-Type: application/json" -d @../../fixtures/synthetic_demo/roles.json \
 #      http://127.0.0.1:8000/api/v1/workspaces/<wid>/meta/role-mappings
 ```
+### TASK-009 ~ 014 批次 → Review（统一评审）
+
+分支 `feat/task-009-014-batch`（按用户要求六个任务一批完成后统一评审）。
+
+**TASK-009（Item API）**
+
+- `GET /api/v1/workspaces/{wid}/items`：`q` 对 name/external_xid 不区分大小写模糊匹配、`item_type_sid`/`status` 精确过滤、`limit`(1..200)/`offset` 分页，返回 `{items,total,has_more}`。
+- `GET .../items/{id}`：详情 + 绑定属性定义（attribute_definitions）+ 上下游边分组计数。
+- `GET .../items/{id}/children`：按 PartType 分组懒加载，每组独立分页与 `has_more`。
+- `GET .../items/{id}/references`：Where Used 入边分页。
+- 校验：非法 status / 未知 item_type_sid → 400；未知 workspace 404；跨 workspace 隔离。
+- 顺手落实 PR #8 复审两条非阻塞建议：`_safe_filename_component` 改为与原始值 `cleaned == value` 比较（发生替换/首尾剥离即追加原值短哈希）；`_apply_role_mappings` 写事务外围补显式 `rollback()`。
+
+**TASK-010（追溯引擎）**
+
+- `POST /api/v1/query/trace`：递归 CTE 展开；防环：`depth < max_depth` 终止 + UNION 去重，比较全用原生 UUID 列（SQLite CHAR32 / PG UUID 行为一致），不做字符串拼接；方向 out/in/both；PartType 白/黑名单（expanding IN）；`max_depth` 默认 6 上限 12；超 `max_nodes` 按 depth 截断并 `truncated:true` + warning。
+- `POST /api/v1/query/path`：按层 BFS 最短路径，visited 集合防环；方向语义严格（in 只沿 def→owner 展开）；`max_nodes` 访问上限。
+- 测试覆盖：HARA→ECU 四跳可达、环路 A→B→A 不死循环且无重复节点、星型 60 子节点截断、白/黑名单交集、不可达方向、非法参数 422/400/404。
+
+**TASK-011（一致性检查）**
+
+- `services/checker/rules.py`：6 条声明式规则（dangling_edge / edge_type_mismatch / required_attribute_missing / enum_value_invalid / trace_chain_broken（chains 配置）/ topology_unbound（must_connect 配置））。
+- `services/checker/engine.py`：执行 → findings 持久化到 `consistency_runs` / `consistency_findings`；单规则失败不阻断；整体失败落 FAILED run。
+- API：`GET .../checks/rules`、`POST .../checks/run`、`GET .../checks/runs`、`GET .../checks/runs/{run_id}`（findings 分页）。
+- 测试：干净夹具 0 findings；注入悬空边/类型不匹配/必填缺失/枚举非法四类缺陷逐规则检出；删除 FSR 出边触发 trace_chain_broken、删除 EP→VLAN 边触发 topology_unbound（验收标准场景）；未知规则 400、404、422。
+
+**TASK-012（前端壳体）**
+
+- `components/layout/TopBar.tsx`：品牌 + Overview/Explorer/Checks 导航 + Workspace 下拉切换（localStorage 持久化）+ Ctrl+K 搜索弹窗 + 导入按钮。
+- `components/layout/SplitPanes.tsx`：可拖拽三栏（宽度 180–720px，右栏可折叠）。
+- `components/SearchDialog.tsx`：模糊搜索 + 类型过滤 + 键盘导航，选中跳转 Explorer。
+- `components/common/States.tsx`：Loading / Empty / ErrorPanel；`components/ErrorBoundary.tsx` 兜底整页异常。
+- 路由：HashRouter，`/overview`、`/explorer`、`/checks`，未知路径回 overview。
+
+**TASK-013（Overview + 异步导入）**
+
+- 后端：`POST /workspaces/import/{sqlite|xml}` 新增 `mode=async` → 预创建 PENDING `import_jobs` 返回 202 `{job_id, events_url}`；后台线程执行导入，`progress_callback` 镜像进度到该 job，终态回写 summary / warnings / workspace_id。
+- `GET /api/v1/import-jobs/{job_id}`（状态）与 `GET /api/v1/import-jobs/{job_id}/events`（SSE：progress → done/failed；前端另有轮询兜底）。
+- 前端 `ImportModal`：类型选择 + 拖拽上传 + SSE 进度条（含当前写入表）+ 完成后表格计数 / RVF 告警 / 悬空边提示；完成自动刷新 workspace 列表与统计。
+- `Overview`：Items / Parts / 类型定义 / 检查告警指标卡 + 类型分布条形图 + 描述格式分布 + 最近检查结果。
+
+**TASK-014（结构树 + 动态属性）**
+
+- `StructureTree`：TanStack Virtual 虚拟化；层级 ItemType → 对象（200/类型）→ 按 PartType 分组子节点（50/组），逐层懒加载、可无限下钻、折叠刷新。
+- `ItemDetail`：按 `attribute_definitions` 动态渲染属性（必填标记、单位、枚举非法高亮、未设置提示、额外属性折叠区）；`desc_format=rvf_binary` 时显示明确琥珀色提示卡（说明二进制负载与原始引用），不显示空白误导。
+- `Inspector`：Where Used + 分组子节点列表，点击联动切换详情。
+- 前端构建（tsc + vite）通过；`schema.d.ts` 已用 `npm run gen:api` 重新生成。
+
+**测试与验证**
+
+```bash
+cd apps/api && .venv/Scripts/python -m pytest -q -o addopts=""   # 58 passed
+cd apps/web && npm run build                                     # tsc + vite 通过
+```
+
+测试分布：4 health + 6 migrations + 4 fixtures + 15 sqlite importer（含 2 async）+ 10 xml importer + 6 meta/workspace + 5 items + 4 query + 4 checks。
+
+**未覆盖 / 边界**
+
+- trace 的边集合为「与遍历同方向/同过滤条件」的边（自洽子图），跨层捷径边也会展示。
+- SSE 为轮询 DB 的简化实现（0.4s 间隔，最长约 5 分钟）；生产可换 LISTEN/NOTIFY 或 Redis pub/sub。
+- Explorer 左树每个类型最多列 200 个对象、每组子节点 50 个；更多请在详情页分页查看。
+- 前端未写组件级单测（仓库未配置测试框架）；以 `npm run build`（tsc 严格检查）为验收门。
+- 未在真实 PostgreSQL 上执行（本机无 PG）。

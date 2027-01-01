@@ -23,6 +23,12 @@
 - [x] TASK-006 SQLite 快照只读导入器与 Schema 探测（`POST /api/v1/workspaces/import/sqlite`）
 - [x] TASK-007 ModelExchange XML 流式导入器（`POST /api/v1/workspaces/import/xml`，lxml 流式解析 + RVF 告警）
 - [x] TASK-008 Workspace / 元模型字典 / 角色映射 API（`GET/DELETE /api/v1/workspaces/{id}`、`/meta/*`、`role-mappings`）
+- [x] TASK-009 Item 搜索 / 详情 / 树懒加载 / Where Used（`/workspaces/{id}/items*`）
+- [x] TASK-010 多跳追溯与路径查询（`POST /api/v1/query/trace`、`/query/path`，递归 CTE + 防环）
+- [x] TASK-011 一致性检查引擎与预置规则包（`/workspaces/{id}/checks/*`）
+- [x] TASK-012 前端三栏工作台壳体、ErrorBoundary 与路由
+- [x] TASK-013 Overview 仪表盘与异步导入弹窗（`mode=async` + SSE `GET /api/v1/import-jobs/{job_id}/events`）
+- [x] TASK-014 虚拟化结构树、动态属性面板与 RVF 提示
 - 其余任务见 `tasks/STATUS.md`
 
 ## 本地启动（依赖 Docker Compose）
@@ -41,6 +47,10 @@ docker compose up -d         # 启动 PostgreSQL 16 + api + web
 - Workspace 管理：`GET /api/v1/workspaces`（`limit`/`offset`/`source_type` 过滤）、`GET /api/v1/workspaces/{id}`（含计数与类型分布）、`DELETE /api/v1/workspaces/{id}`（按依赖顺序清理全部关联行 + `DATA_DIR/rvf/<workspace_id>/`）
 - 元模型字典：`GET /api/v1/workspaces/{id}/meta/summary`、`/meta/dictionary`、`/meta/item-types`、`/meta/part-types`、`/meta/attribute-types`、`/meta/obj-types`、`/meta/enums`、`GET /api/v1/meta/enums`（前端零硬编码 SID）
 - 角色映射：`GET/PUT /api/v1/workspaces/{id}/meta/role-mappings`（PUT 请求体与 `roles.json` 同构，全量替换并校验 `target_sid`）、`POST .../meta/role-mappings/import`（上传 `.json` 文件）
+- Item 查询：`GET .../items`（`q` 名称/xid 模糊 + `item_type_sid`/`status` 过滤 + 分页 `has_more`）、`GET .../items/{id}`（详情 + 绑定属性定义）、`GET .../items/{id}/children`（按 PartType 分组懒加载）、`GET .../items/{id}/references`（Where Used）
+- 追溯查询：`POST /api/v1/query/trace`（递归 CTE、方向 out/in/both、PartType 白/黑名单、`max_depth` 上限 12、`max_nodes` 截断）、`POST /api/v1/query/path`（BFS 最短路径，防环）
+- 一致性检查：`GET .../checks/rules`（预置规则包）、`POST .../checks/run`（执行并持久化）、`GET .../checks/runs`、`GET .../checks/runs/{run_id}`（findings 分页）
+- 异步导入：`POST /api/v1/workspaces/import/{sqlite|xml}` 传 `mode=async` 返回 202 与 `job_id`；`GET /api/v1/import-jobs/{job_id}` 查询状态、`GET /api/v1/import-jobs/{job_id}/events` SSE 进度流（progress 到 done/failed）
 - 前端：`http://localhost:5173`（`apps/web` 下 `npm run dev`；首页展示后端健康状态）
 
 ## 安全红线

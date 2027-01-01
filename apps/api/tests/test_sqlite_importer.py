@@ -5,6 +5,9 @@ import hashlib
 import json
 import shutil
 import sqlite3
+import uuid
+
+API = "/api/v1"
 from pathlib import Path
 
 import pytest
@@ -534,3 +537,79 @@ def test_upload_size_limit(migrated_client, synthetic_demo_dir, monkeypatch):
         _assert_error(resp, 413, "payload_too_large")
     finally:
         get_settings.cache_clear()
+
+
+def test_async_import_mode_with_progress(migrated_client, synthetic_demo_dir):
+    """mode=async 返回 202 + job_id；轮询状态直到 succeeded，进度与摘要可查。"""
+    import time
+
+    src = synthetic_demo_dir / "synthetic_demo.sqlite"
+    resp = client_post_async(migrated_client[0], "sqlite", src)
+    assert resp.status_code == 202, resp.text
+    job_id = resp.json()["job_id"]
+    assert resp.json()["status"] == "pending"
+
+    # 轮询直到终态（夹具很小，一般 <2s）
+    final = None
+    for _ in range(50):
+        status_resp = migrated_client[0].get(f"{API}/import-jobs/{job_id}")
+        assert status_resp.status_code == 200, status_resp.text
+        body = status_resp.json()
+        if body["status"] in ("succeeded", "failed"):
+            final = body
+            break
+        time.sleep(0.2)
+    assert final is not None and final["status"] == "succeeded", final
+    assert final["progress"] == 100
+    assert final["workspace_id"]
+    assert final["stats_json"]["table_counts"]["items"] == 48
+    # SSE 端点至少能建立连接并给出终态事件
+    with migrated_client[0].stream("GET", f"{API}/import-jobs/{job_id}/events") as sse:
+        events = []
+        for line in sse.iter_lines():
+            if line.startswith("event:"):
+                events.append(line.split(":", 1)[1].strip())
+            if events and events[-1] in ("done", "failed"):
+                break
+    assert events[-1] == "done"
+
+    # 未知 job 404
+    ghost = uuid.uuid4()
+    r = migrated_client[0].get(f"{API}/import-jobs/{ghost}")
+    assert r.status_code == 404 and r.json()["error"]["code"] == "import_job_not_found"
+
+
+def client_post_async(client, kind: str, src: Path):
+    filename = "synthetic_demo.sqlite" if kind == "sqlite" else "model_exchange_demo.xml"
+    mime = "application/octet-stream" if kind == "sqlite" else "application/xml"
+    return client.post(
+        f"{API}/workspaces/import/{kind}",
+        files={"file": (filename, src.read_bytes(), mime)},
+        data={"mode": "async"},
+    )
+
+
+def test_async_import_xml_mode(migrated_client, synthetic_demo_dir):
+    """XML 异步导入同样走 202 + job_id + 终态 succeeded，RVF 告警保留在 warnings_json。"""
+    import time
+
+    client, _ = migrated_client
+    src = synthetic_demo_dir / "model_exchange_demo.xml"
+    resp = client.post(
+        f"{API}/workspaces/import/xml",
+        files={"file": ("model_exchange_demo.xml", src.read_bytes(), "application/xml")},
+        data={"mode": "async"},
+    )
+    assert resp.status_code == 202, resp.text
+    job_id = resp.json()["job_id"]
+
+    final = None
+    for _ in range(50):
+        body = client.get(f"{API}/import-jobs/{job_id}").json()
+        if body["status"] in ("succeeded", "failed"):
+            final = body
+            break
+        time.sleep(0.2)
+    assert final and final["status"] == "succeeded", final
+    assert final["stats_json"]["rvf_binary_count"] == 2
+    assert final["warnings_json"]
