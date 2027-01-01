@@ -47,6 +47,25 @@ def _item_summary(item: Item, library_name: str | None) -> ItemSummary:
     )
 
 
+def _grid_enrichment(item: Item) -> dict:
+    """Grid 矩阵扩展字段：字符串化属性值 + 计数（由调用方传入的映射回填）。"""
+    attrs: dict[str, str] = {}
+    for key, value in (item.attributes or {}).items():
+        if isinstance(value, bool):
+            attrs[key] = "true" if value else "false"
+        elif isinstance(value, (str, int, float)):
+            attrs[key] = str(value)
+        elif value is not None:
+            attrs[key] = str(value)
+    return {"attributes": attrs}
+
+
+def _attach_grid_counts(summary: ItemSummary, outgoing: int, incoming: int) -> ItemSummary:
+    summary.outgoing_total = outgoing
+    summary.incoming_total = incoming
+    return summary
+
+
 async def _get_item_or_404(session: AsyncSession, workspace_id: uuid.UUID, item_id: uuid.UUID) -> Item:
     item = await session.get(Item, item_id)
     if item is None or item.workspace_id != workspace_id:
@@ -106,6 +125,7 @@ async def search_items(
     status: str | None = Query(default=None, max_length=32),
     limit: int = Query(default=50, ge=1, le=200, description=_LIMIT_DESC),
     offset: int = Query(default=0, ge=0),
+    include_counts: bool = Query(default=False, description="Grid 矩阵模式：附带属性值与上下行边计数"),
     session: AsyncSession = Depends(get_db_session),
 ) -> ItemSearchOut:
     await get_workspace_or_404(session, workspace_id)
@@ -134,10 +154,49 @@ async def search_items(
         )
     ).all()
     lib_names = await _library_name_map(session, workspace_id)
-    items = [_item_summary(row[0], row[1] or (lib_names.get(row[0].library_id) if row[0].library_id else None)) for row in rows]
+    summaries = [
+        _item_summary(row[0], row[1] or (lib_names.get(row[0].library_id) if row[0].library_id else None))
+        for row in rows
+    ]
+    if include_counts and summaries:
+        page_ids = [s.id for s in summaries]
+        outgoing_map, incoming_map = await _page_edge_counts(session, workspace_id, page_ids)
+        for row, summary in zip(rows, summaries):
+            item = row[0]
+            enrich = _grid_enrichment(item)
+            summary.attributes = enrich["attributes"]
+            summary.outgoing_total = outgoing_map.get(item.id, 0)
+            summary.incoming_total = incoming_map.get(item.id, 0)
+    items = summaries
     total = int(total or 0)
     return ItemSearchOut(
         items=items, total=total, limit=limit, offset=offset, has_more=offset + len(items) < total
+    )
+
+
+async def _page_edge_counts(
+    session: AsyncSession, workspace_id: uuid.UUID, page_ids: list[uuid.UUID]
+) -> tuple[dict[uuid.UUID, int], dict[uuid.UUID, int]]:
+    """对当前页对象做两次聚合查询，返回 (出边计数映射, 入边计数映射)。"""
+    from app.models import Part
+
+    outgoing_rows = (
+        await session.execute(
+            select(Part.owner_item_id, func.count())
+            .where(Part.workspace_id == workspace_id, Part.owner_item_id.in_(page_ids))
+            .group_by(Part.owner_item_id)
+        )
+    ).all()
+    incoming_rows = (
+        await session.execute(
+            select(Part.def_item_id, func.count())
+            .where(Part.workspace_id == workspace_id, Part.def_item_id.in_(page_ids))
+            .group_by(Part.def_item_id)
+        )
+    ).all()
+    return (
+        {row[0]: int(row[1]) for row in outgoing_rows},
+        {row[0]: int(row[1]) for row in incoming_rows},
     )
 
 
