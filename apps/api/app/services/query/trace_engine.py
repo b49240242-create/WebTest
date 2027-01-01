@@ -286,10 +286,13 @@ async def run_path(
     for depth in range(1, max_depth + 1):
         if not frontier:
             break
-        # 每层一条 SQL：找出与 frontier 相邻且未访问过的边
-        edge_cond = "p.owner_item_id IN :frontier_ids"
-        if direction in ("in", "both"):
-            edge_cond += " OR p.def_item_id IN :frontier_ids"
+        # 每层一条 SQL：out 只沿 owner→def 展开；in 只沿 def→owner 展开；both 两个方向
+        if direction == "out":
+            edge_cond = "p.owner_item_id IN :frontier_ids"
+        elif direction == "in":
+            edge_cond = "p.def_item_id IN :frontier_ids"
+        else:
+            edge_cond = "p.owner_item_id IN :frontier_ids OR p.def_item_id IN :frontier_ids"
         stmt = text(
             f"""
             SELECT p.id, p.owner_item_id, p.def_item_id
@@ -318,17 +321,27 @@ async def run_path(
         ).all()
 
         next_frontier: list[uuid.UUID] = []
+        frontier_set = set(frontier)
         for raw_part, raw_owner, raw_def in rows:
             part_id, owner_id, def_id = _to_uuid(raw_part), _to_uuid(raw_owner), _to_uuid(raw_def)
             if owner_id == def_id:
                 continue
-            # neighbor：owner 在 frontier → def；def 在 frontier → owner（in/both）
-            if owner_id in visited and def_id not in visited:
+            # 按方向确定邻居与父节点：out → owner 在 frontier 时邻居是 def；in → def 在 frontier 时邻居是 owner；both → 任一端
+            if direction == "out":
+                if owner_id not in frontier_set or def_id in visited:
+                    continue
                 neighbor, parent = def_id, owner_id
-            elif def_id in visited and owner_id not in visited:
+            elif direction == "in":
+                if def_id not in frontier_set or owner_id in visited:
+                    continue
                 neighbor, parent = owner_id, def_id
             else:
-                continue
+                if owner_id in visited and def_id not in visited:
+                    neighbor, parent = def_id, owner_id
+                elif def_id in visited and owner_id not in visited:
+                    neighbor, parent = owner_id, def_id
+                else:
+                    continue
             visited[neighbor] = (depth, parent, part_id)
             next_frontier.append(neighbor)
             if neighbor == target_item_id:
