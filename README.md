@@ -29,7 +29,7 @@
 - [x] TASK-012 前端三栏工作台壳体、ErrorBoundary 与路由
 - [x] TASK-013 Overview 仪表盘与异步导入弹窗（`mode=async` + SSE `GET /api/v1/import-jobs/{job_id}/events`）
 - [x] TASK-014 虚拟化结构树、动态属性面板与 RVF 提示
-- [x] TASK-015 Configurable Grid 矩阵视图与 Excel 导出（前端 `/grid` 页 + `POST /workspaces/{id}/export/excel` + 视图配置 CRUD）
+- [x] TASK-016 端到端追溯图谱画布（React Flow + ELKjs：分层布局 / 类型色标 / PartType 过滤 / 点击高亮 / 小地图 / Inspector 联动）
 - 其余任务见 `tasks/STATUS.md`
 
 ## 本地启动（依赖 Docker Compose）
