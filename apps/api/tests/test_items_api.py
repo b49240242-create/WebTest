@@ -37,7 +37,11 @@ def test_item_search_filters_and_pagination(migrated_client, synthetic_demo_dir)
     assert set(first.keys()) == {
         "id", "workspace_id", "external_xid", "item_type_sid", "name",
         "version_label", "version_num", "is_latest", "status", "desc_format", "library_name",
+        "attributes", "outgoing_total", "incoming_total",
     }
+    # 不带 include_counts 时扩展字段为 null
+    assert first["attributes"] is None
+    assert first["outgoing_total"] is None and first["incoming_total"] is None
     assert first["status"] == "Released" and first["is_latest"] is True
 
     # 名称模糊匹配（不区分大小写）
