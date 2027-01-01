@@ -9,6 +9,7 @@ import { ExplorerPage } from "@/pages/Explorer";
 import { LoginPage } from "@/pages/Login";
 import { OverviewPage } from "@/pages/Overview";
 import { useAuthStore } from "@/stores/authStore";
+import { GridViewPage } from "@/pages/GridView";
 
 // 图谱页依赖 ELK 布局引擎（体积大），按路由懒加载，避免拖慢其余页面首屏
 const TraceGraphPage = lazy(() =>
@@ -40,6 +41,7 @@ function App() {
             <Route index element={<Navigate to="/overview" replace />} />
             <Route path="/overview" element={<OverviewPage />} />
             <Route path="/explorer" element={<ExplorerPage />} />
+            <Route path="/grid" element={<GridViewPage />} />
             <Route
               path="/trace"
               element={

@@ -11,11 +11,13 @@ from app.api.v1 import (
     auth,
     checks,
     editing,
+    exports,
     health,
     import_jobs,
     items,
     meta,
     query,
+    views,
     workspaces,
 )
 from app.core.security import get_current_user
@@ -36,6 +38,8 @@ for _router in (
     checks.router,
     import_jobs.router,
     workspaces.router,
+    exports.router,
+    views.router,
     editing.router,
     acls.router,
 ):

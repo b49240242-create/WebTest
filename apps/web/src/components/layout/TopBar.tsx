@@ -14,6 +14,7 @@ import { useAuthStore } from "@/stores/authStore";
 const NAV_ITEMS = [
   { to: "/overview", label: "Overview", hint: "概览仪表盘" },
   { to: "/explorer", label: "Explorer", hint: "结构树与详情" },
+  { to: "/grid", label: "Grid", hint: "矩阵视图与 Excel 导出" },
   { to: "/trace", label: "Trace", hint: "端到端追溯图谱" },
   { to: "/topology", label: "Topology", hint: "SOA 与网络拓扑全链路" },
   { to: "/checks", label: "Checks", hint: "一致性检查" },
