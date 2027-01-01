@@ -23,6 +23,10 @@ class ItemSummary(BaseModel):
     status: str
     desc_format: str
     library_name: str | None = None
+    # Grid 矩阵扩展列（include_counts=true 时返回；列表/子节点场景为 null）
+    attributes: dict[str, str] | None = None
+    outgoing_total: int | None = None
+    incoming_total: int | None = None
 
 
 class ItemSearchOut(BaseModel):
